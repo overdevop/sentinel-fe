@@ -14,7 +14,6 @@
 /.env
 
 # Angular CLI and build artefacts
-/.angular-cli.json
 /.ng/
 
 # TypeScript cache

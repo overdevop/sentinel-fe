@@ -5,7 +5,7 @@
 Dashboard web de SENTINEL, una plataforma independiente para monitorear repositorios, pull requests, code reviews, pipelines, despliegues y actividad de ingeniería.
 
 > [!NOTE]
-> **Estado: preparación.** Este repositorio contiene solo la documentación y la configuración inicial. Todavía no hay código funcional ni versiones publicadas.
+> **Estado: desarrollo inicial.** Existe la base del proyecto, pero todavía no hay funciones disponibles ni versiones publicadas.
 
 ## Alcance previsto
 
@@ -20,14 +20,42 @@ Los datos provendrán de la [API de SENTINEL](https://github.com/overdevop/senti
 
 El alcance puede cambiar durante el diseño.
 
-## Stack previsto
+## Stack
 
 | Componente | Tecnología |
 |---|---|
-| Framework | Angular |
-| Lenguaje | TypeScript |
+| Entorno | Node.js 26 LTS |
+| Framework | Angular 22 |
+| Lenguaje | TypeScript 6 |
+| Pruebas unitarias | Vitest |
 
-Las versiones se definirán al iniciar el desarrollo.
+Las versiones exactas y sus motivos están en el [ADR 0001](docs/adr/0001-stack-frontend.md).
+
+## Desarrollo
+
+Necesitas Node.js 26.15.1 o posterior dentro de la versión 26, y npm 11.21.3 o posterior dentro de la 11.
+
+```bash
+npm ci
+npm start
+```
+
+| Comando | Qué hace |
+|---|---|
+| `npm start` | Inicia el servidor de desarrollo en `http://localhost:4200` |
+| `npm run check` | Ejecuta formato, lint, pruebas y build |
+| `npm run lint` | Comprueba el código y las plantillas |
+| `npm run format` | Corrige el formato |
+| `npm test` | Ejecuta las pruebas unitarias |
+| `npm run build` | Genera la versión de producción |
+
+La configuración por entorno está en `src/environments`. Esos archivos se publican con la aplicación, así que no deben contener secretos.
+
+```text
+src/app/
+├── core/       servicios y configuración globales
+└── features/   pantallas, con carga diferida
+```
 
 ## Repositorios
 
