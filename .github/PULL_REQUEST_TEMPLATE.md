@@ -34,4 +34,4 @@ Refs #
 - [ ] Sin credenciales ni información sensible
 - [ ] Pull request vinculado al issue
 - [ ] Code review realizado
-- [ ] Integración correctamente validada
+- [ ] Integración validada contra la API real, no solo con mocks

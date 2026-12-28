@@ -20,4 +20,4 @@ Las decisiones que afectan a los dos repositorios se registran en [sentinel-be](
 
 ## Índice
 
-Todavía no hay decisiones registradas.
+Las decisiones son los archivos numerados de esta carpeta. El estado de cada una figura al comienzo del documento.

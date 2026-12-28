@@ -65,14 +65,25 @@ Refs #7
 - Vincula el issue con `Refs #123`. Para el otro repositorio, usa `Refs overdevop/sentinel-be#123`.
 - No uses `Closes`, `Fixes` ni `Resolves`: cerrarían el issue al fusionar, aunque quedaran criterios pendientes. Por el mismo motivo, no vincules el PR desde el panel **Development** del issue.
 - Usa un PR en borrador mientras el trabajo no esté listo para revisión.
-- Todo PR requiere una revisión de código registrada. Si el autor es el único mantenedor, documenta su propia revisión en el PR.
+- Todo PR requiere una revisión de código registrada. Si el autor es el único mantenedor, deja constancia de su revisión en un comentario.
+- La decisión de fusionar la toma siempre una persona. Los asistentes y revisores automáticos pueden comentar, pero no aprueban ni fusionan.
+- Las validaciones de CI serán obligatorias en cuanto estén disponibles. No se desactivan protecciones para fusionar.
 
 ## Estrategia de merge
 
-- Se usa **squash and merge**: un commit por PR y un historial lineal en `main`.
+- **Squash and merge** es el único método habilitado: un commit por PR y un historial lineal en `main`.
 - El commit resultante conserva el título del PR y la referencia al issue.
-- La rama se elimina después de fusionar.
+- GitHub elimina la rama al fusionar. Si queda trabajo pendiente, continúalo en una rama nueva.
 - No se reescribe el historial de `main`.
+
+## Contrato primero
+
+Backend y frontend trabajan en paralelo a partir de un contrato de API acordado.
+
+- El contrato OpenAPI se acuerda antes de implementar una ruta y se mantiene en `sentinel-be`.
+- El frontend puede avanzar con fixtures sintéticas que cumplan el contrato.
+- Un cambio en el contrato se acuerda antes de aplicarlo en cualquiera de los repositorios.
+- **Las pruebas con mocks no sustituyen la integración.** Una funcionalidad se considera terminada tras validarla contra la API real.
 
 ## Definition of Done
 
@@ -99,7 +110,7 @@ Usamos [Versionamiento Semántico 2.0.0](https://semver.org/lang/es/), con tags 
 - **MENOR:** funcionalidad compatible.
 - **PARCHE:** correcciones compatibles.
 
-Hasta `v1.0.0` el producto está en desarrollo y una versión menor puede incluir cambios incompatibles, siempre documentados. Cada milestone, de `v0.1.0` a `v1.0.0`, corresponde a una entrega. Los dos repositorios comparten la versión mayor y menor; los parches son independientes. La versión de la API (`/api/v1`) se gestiona por separado.
+Hasta `v1.0.0` el producto está en desarrollo y una versión menor puede incluir cambios incompatibles, siempre documentados. Cada milestone, de `v0.1.0` a `v1.0.0`, corresponde a una versión, que puede completarse en varias entregas. Por ejemplo, `v0.1.0` reúne los sprints 0A y 0B. Los dos repositorios comparten la versión mayor y menor; los parches son independientes. La versión de la API (`/api/v1`) se gestiona por separado.
 
 ## Decisiones de arquitectura
 
