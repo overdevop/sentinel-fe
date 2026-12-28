@@ -36,6 +36,10 @@ Las versiones se definirán al iniciar el desarrollo.
 | [sentinel-be](https://github.com/overdevop/sentinel-be) | API backend |
 | [sentinel-fe](https://github.com/overdevop/sentinel-fe) | Dashboard frontend |
 
+## Documentación
+
+El producto, la arquitectura, el roadmap y el contrato de API se mantienen en [sentinel-be/docs](https://github.com/overdevop/sentinel-be/tree/main/docs). El avance se publica en el [tablero del proyecto](https://github.com/users/overdevop/projects/8).
+
 ## Contribuir
 
 Las propuestas y los reportes son bienvenidos. Consulta [CONTRIBUTING.md](CONTRIBUTING.md) antes de abrir un issue o un pull request.
