@@ -11,7 +11,7 @@ describe('aplicación', () => {
   });
 
   it.each([
-    { url: '/', heading: 'SENTINEL', title: 'SENTINEL' },
+    { url: '/', heading: 'Inicio', title: 'Inicio · SENTINEL' },
     {
       url: '/no-existe',
       heading: 'Página no encontrada',

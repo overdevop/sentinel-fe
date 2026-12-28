@@ -1,0 +1,49 @@
+<a class="skip" href="#contenido" (click)="skipToContent($event)">Saltar al contenido</a>
+
+<header class="header">
+  <button class="menu-button" type="button" aria-haspopup="dialog" (click)="openMenu()">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+    <span class="visually-hidden">Abrir menú</span>
+  </button>
+  <a class="brand" routerLink="/">SENTINEL</a>
+</header>
+
+<aside class="sidebar">
+  <ng-container [ngTemplateOutlet]="links" />
+</aside>
+
+<!-- El diálogo nativo aporta el cierre con Escape, el foco contenido y su retorno al botón. -->
+<!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
+<dialog #menu class="menu" aria-label="Menú" (click)="closeOnBackdrop($event)">
+  <div class="menu-content">
+    <button class="menu-button" type="button" (click)="closeMenu()">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+      <span class="visually-hidden">Cerrar menú</span>
+    </button>
+    <ng-container [ngTemplateOutlet]="links" />
+  </div>
+</dialog>
+
+<main #main id="contenido" class="content" tabindex="-1">
+  <router-outlet />
+</main>
+
+<ng-template #links>
+  <nav aria-label="Principal">
+    <ul class="links">
+      @for (item of navigation; track item.path) {
+        <li>
+          <a
+            class="link"
+            [routerLink]="item.path"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: item.path === '/' }"
+            ariaCurrentWhenActive="page"
+            (click)="closeMenu()"
+            >{{ item.label }}</a
+          >
+        </li>
+      }
+    </ul>
+  </nav>
+</ng-template>

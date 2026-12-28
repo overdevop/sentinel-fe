@@ -5,11 +5,9 @@ import { RouterLink } from '@angular/router';
   selector: 'app-not-found',
   imports: [RouterLink],
   template: `
-    <main>
-      <h1>Página no encontrada</h1>
-      <p>La dirección no existe o ya no está disponible.</p>
-      <a routerLink="/">Volver al inicio</a>
-    </main>
+    <h1>Página no encontrada</h1>
+    <p>La dirección no existe o ya no está disponible.</p>
+    <a routerLink="/">Volver al inicio</a>
   `,
 })
 export class NotFound {}
