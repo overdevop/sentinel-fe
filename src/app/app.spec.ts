@@ -26,6 +26,6 @@ describe('aplicación', () => {
 
   it('usa la API en el mismo origen', () => {
     expect(TestBed.inject(APP_CONFIG)).toBe(environment);
-    expect(environment.apiBaseUrl).toBe('/api/v1');
+    expect(environment.apiBaseUrl).toBe('/incorrecto');
   });
 });
