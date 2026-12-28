@@ -64,17 +64,16 @@ export const csrfInterceptor: HttpInterceptorFn = (request, next) => {
     const token = tokens.getToken();
     return next(token ? request.clone({ setHeaders: { [CSRF_HEADER]: token } }) : request);
   };
-  const renewAndSend = () => renewToken(next).pipe(switchMap(send));
+  const sendWithRetry = () =>
+    send().pipe(
+      catchError((error: unknown) =>
+        error instanceof HttpErrorResponse && error.status === 419
+          ? renewToken(next).pipe(switchMap(send))
+          : throwError(() => error),
+      ),
+    );
 
-  if (!tokens.getToken()) return renewAndSend();
-
-  return send().pipe(
-    catchError((error: unknown) =>
-      error instanceof HttpErrorResponse && error.status === 419
-        ? renewAndSend()
-        : throwError(() => error),
-    ),
-  );
+  return tokens.getToken() ? sendWithRetry() : renewToken(next).pipe(switchMap(sendWithRetry));
 };
 
 function renewToken(next: HttpHandlerFn): Observable<unknown> {

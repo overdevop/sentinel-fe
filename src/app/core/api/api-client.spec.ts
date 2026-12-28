@@ -187,6 +187,29 @@ describe('ApiClient', () => {
       expect(completed).toBe(true);
     });
 
+    it('también renueva el token si venció justo después de obtenerlo', () => {
+      let completed = false;
+      login().subscribe({ complete: () => (completed = true) });
+      setToken('primero');
+      http.expectOne(CSRF_URL).flush(null, { status: 204, statusText: '' });
+      http.expectOne('/auth/login').flush(csrfMismatch.value, { status: 419, statusText: '' });
+      setToken('segundo');
+      http.expectOne(CSRF_URL).flush(null, { status: 204, statusText: '' });
+
+      const retry = http.expectOne('/auth/login');
+      expect(retry.request.headers.get('X-XSRF-TOKEN')).toBe('segundo');
+      retry.flush(null, { status: 204, statusText: '' });
+      expect(completed).toBe(true);
+    });
+
+    it('no envía la escritura si no puede obtener el token', () => {
+      const result = captureError(login());
+      http.expectOne(CSRF_URL).flush(unavailable.value, { status: 503, statusText: '' });
+      http.expectNone('/auth/login');
+
+      expect(result.error).toMatchObject({ status: 503 });
+    });
+
     it('reintenta una sola vez', () => {
       setToken('viejo');
       const result = captureError(login());
