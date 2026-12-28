@@ -1,0 +1,11 @@
+{
+  "summary": "403 FORBIDDEN",
+  "value": {
+    "error": {
+      "code": "FORBIDDEN",
+      "message": "No tienes permiso para realizar esta acción.",
+      "requestId": "req-ejemplo-0001",
+      "details": {}
+    }
+  }
+}

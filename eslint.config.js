@@ -5,7 +5,7 @@ const tseslint = require('typescript-eslint');
 const angular = require('angular-eslint');
 
 module.exports = defineConfig([
-  { ignores: ['dist/', 'coverage/', '.angular/'] },
+  { ignores: ['dist/', 'coverage/', '.angular/', 'src/app/core/api/generated/'] },
   {
     files: ['**/*.ts'],
     extends: [
@@ -38,5 +38,23 @@ module.exports = defineConfig([
     files: ['**/*.html'],
     extends: [angular.configs.templateRecommended, angular.configs.templateAccessibility],
     rules: {},
+  },
+  {
+    files: ['src/app/**/*.ts'],
+    ignores: ['src/app/core/api/**', 'src/app/app.config.ts', '**/*.spec.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: '@angular/common/http',
+              message: 'Usa ApiClient: aplica sesión, CSRF, organización y errores.',
+            },
+          ],
+          patterns: [{ group: ['**/contract/**'], message: 'Las fixtures son solo para pruebas.' }],
+        },
+      ],
+    },
   },
 ]);

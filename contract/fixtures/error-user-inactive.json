@@ -1,0 +1,11 @@
+{
+  "summary": "409 USER_INACTIVE",
+  "value": {
+    "error": {
+      "code": "USER_INACTIVE",
+      "message": "La cuenta está desactivada.",
+      "requestId": "req-ejemplo-0001",
+      "details": {}
+    }
+  }
+}

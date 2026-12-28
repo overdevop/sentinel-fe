@@ -1,0 +1,13 @@
+{
+  "summary": "403 SENSITIVE_PERMISSION_REQUIRED",
+  "value": {
+    "error": {
+      "code": "SENSITIVE_PERMISSION_REQUIRED",
+      "message": "Necesitas un permiso adicional en este proyecto.",
+      "requestId": "req-ejemplo-0001",
+      "details": {
+        "permission": "pipeline:logs:read"
+      }
+    }
+  }
+}

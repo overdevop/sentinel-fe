@@ -1,0 +1,11 @@
+{
+  "summary": "503 SERVICE_UNAVAILABLE",
+  "value": {
+    "error": {
+      "code": "SERVICE_UNAVAILABLE",
+      "message": "El servicio no está disponible por el momento.",
+      "requestId": "req-ejemplo-0001",
+      "details": {}
+    }
+  }
+}

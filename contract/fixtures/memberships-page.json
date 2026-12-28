@@ -1,0 +1,50 @@
+{
+  "summary": "Listado de membresías",
+  "value": {
+    "data": [
+      {
+        "id": "01jexmbr000000000000000001",
+        "organizationId": "01jexorg000000000000000001",
+        "user": {
+          "id": "01jexusr000000000000000002",
+          "name": "Admin Demo",
+          "email": "admin.a@example.com",
+          "status": "active"
+        },
+        "role": "organization_admin",
+        "status": "active",
+        "createdAt": "2026-01-15T12:00:00Z"
+      },
+      {
+        "id": "01jexmbr000000000000000002",
+        "organizationId": "01jexorg000000000000000001",
+        "user": {
+          "id": "01jexusr000000000000000003",
+          "name": "Desarrollo Demo",
+          "email": "desarrollo@example.com",
+          "status": "active"
+        },
+        "role": "developer",
+        "status": "active",
+        "createdAt": "2026-01-15T12:00:00Z"
+      },
+      {
+        "id": "01jexmbr000000000000000003",
+        "organizationId": "01jexorg000000000000000001",
+        "user": {
+          "id": "01jexusr000000000000000004",
+          "name": "Inactivo Demo",
+          "email": "inactivo@example.com",
+          "status": "inactive"
+        },
+        "role": "observer",
+        "status": "inactive",
+        "createdAt": "2026-01-15T12:00:00Z"
+      }
+    ],
+    "meta": {
+      "nextCursor": null,
+      "hasMore": false
+    }
+  }
+}

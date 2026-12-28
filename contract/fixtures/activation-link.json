@@ -1,0 +1,10 @@
+{
+  "summary": "Enlace de activación nuevo",
+  "value": {
+    "data": {
+      "url": "http://localhost:8080/activar#token=ejemplo-no-valido",
+      "expiresAt": "2026-01-16T12:00:00Z"
+    },
+    "meta": {}
+  }
+}

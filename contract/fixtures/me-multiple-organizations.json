@@ -1,0 +1,51 @@
+{
+  "summary": "Usuario con roles distintos en dos organizaciones",
+  "value": {
+    "data": {
+      "id": "01jexusr000000000000000003",
+      "name": "Desarrollo Demo",
+      "email": "desarrollo@example.com",
+      "isPlatformAdmin": false,
+      "memberships": [
+        {
+          "id": "01jexmbr000000000000000002",
+          "organization": {
+            "id": "01jexorg000000000000000001",
+            "name": "Organización Demo A"
+          },
+          "role": "developer",
+          "permissions": [
+            "catalog:read",
+            "pr:read",
+            "pipeline:read",
+            "deployment:read",
+            "activity:read",
+            "health:read",
+            "alert:read",
+            "metrics:read"
+          ]
+        },
+        {
+          "id": "01jexmbr000000000000000004",
+          "organization": {
+            "id": "01jexorg000000000000000002",
+            "name": "Organización Demo B"
+          },
+          "role": "tech_lead",
+          "permissions": [
+            "catalog:read",
+            "pr:read",
+            "pipeline:read",
+            "deployment:read",
+            "activity:read",
+            "health:read",
+            "alert:read",
+            "metrics:read",
+            "alert:manage"
+          ]
+        }
+      ]
+    },
+    "meta": {}
+  }
+}

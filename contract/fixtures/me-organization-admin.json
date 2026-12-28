@@ -1,0 +1,39 @@
+{
+  "summary": "Administrador de una organización",
+  "value": {
+    "data": {
+      "id": "01jexusr000000000000000002",
+      "name": "Admin Demo",
+      "email": "admin.a@example.com",
+      "isPlatformAdmin": false,
+      "memberships": [
+        {
+          "id": "01jexmbr000000000000000001",
+          "organization": {
+            "id": "01jexorg000000000000000001",
+            "name": "Organización Demo A"
+          },
+          "role": "organization_admin",
+          "permissions": [
+            "catalog:read",
+            "pr:read",
+            "pipeline:read",
+            "deployment:read",
+            "activity:read",
+            "health:read",
+            "alert:read",
+            "metrics:read",
+            "alert:manage",
+            "integration:manage",
+            "sync:manage",
+            "project:manage",
+            "member:read",
+            "member:manage",
+            "audit:read"
+          ]
+        }
+      ]
+    },
+    "meta": {}
+  }
+}

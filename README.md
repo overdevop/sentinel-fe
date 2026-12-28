@@ -51,6 +51,8 @@ npm start
 
 La configuración por entorno está en `src/environments`. Esos archivos se publican con la aplicación, así que no deben contener secretos.
 
+El acceso a la API pasa siempre por `ApiClient` (`src/app/core/api`), con tipos generados desde el [contrato](contract/README.md). El lint impide usar `HttpClient` en el resto de la aplicación.
+
 ```text
 src/app/
 ├── core/       servicios y configuración globales

@@ -1,0 +1,11 @@
+{
+  "summary": "409 MEMBERSHIP_EXISTS",
+  "value": {
+    "error": {
+      "code": "MEMBERSHIP_EXISTS",
+      "message": "La persona ya pertenece a la organización.",
+      "requestId": "req-ejemplo-0001",
+      "details": {}
+    }
+  }
+}

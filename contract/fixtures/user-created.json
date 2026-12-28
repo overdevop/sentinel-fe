@@ -1,0 +1,21 @@
+{
+  "summary": "Usuario creado con su enlace de activación",
+  "value": {
+    "data": {
+      "user": {
+        "id": "01jexusr000000000000000005",
+        "name": "Persona Nueva Demo",
+        "email": "nueva@example.com",
+        "status": "active",
+        "isPlatformAdmin": false,
+        "activatedAt": null,
+        "createdAt": "2026-01-15T12:00:00Z"
+      },
+      "activation": {
+        "url": "http://localhost:8080/activar#token=ejemplo-no-valido",
+        "expiresAt": "2026-01-16T12:00:00Z"
+      }
+    },
+    "meta": {}
+  }
+}

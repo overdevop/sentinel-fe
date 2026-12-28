@@ -1,0 +1,10 @@
+{
+  "summary": "Sin resultados",
+  "value": {
+    "data": [],
+    "meta": {
+      "nextCursor": null,
+      "hasMore": false
+    }
+  }
+}

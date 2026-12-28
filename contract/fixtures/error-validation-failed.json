@@ -1,0 +1,17 @@
+{
+  "summary": "422 VALIDATION_FAILED",
+  "value": {
+    "error": {
+      "code": "VALIDATION_FAILED",
+      "message": "Revisa los datos enviados.",
+      "requestId": "req-ejemplo-0001",
+      "details": {
+        "fields": {
+          "email": [
+            "El correo no es válido."
+          ]
+        }
+      }
+    }
+  }
+}
