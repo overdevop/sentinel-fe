@@ -1012,7 +1012,7 @@ export type CreateOrganizationErrors = {
      */
     403: Error;
     /**
-     * USER_INACTIVE
+     * USER_INACTIVE, USER_NOT_ACTIVATED
      */
     409: Error;
     /**

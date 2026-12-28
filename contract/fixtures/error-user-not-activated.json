@@ -1,0 +1,11 @@
+{
+  "summary": "409 USER_NOT_ACTIVATED",
+  "value": {
+    "error": {
+      "code": "USER_NOT_ACTIVATED",
+      "message": "La persona todavía no ha activado su cuenta.",
+      "requestId": "req-ejemplo-0001",
+      "details": {}
+    }
+  }
+}

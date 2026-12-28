@@ -217,7 +217,7 @@
           "Sesión"
         ],
         "summary": "Define la contraseña con un enlace de activación",
-        "description": "Permiso: público, con token de un solo uso. No inicia sesión. El error no distingue entre un token inexistente, usado o vencido.",
+        "description": "Permiso: público, con token de un solo uso. Acepta enlaces de alta y los que emite por consola la recuperación del administrador de plataforma. No inicia sesión ni permite solicitar un restablecimiento. El error no distingue entre un token inexistente, usado o vencido.",
         "x-permission": "público, con token de un solo uso",
         "security": [
           {
@@ -2132,7 +2132,7 @@
           "Plataforma: organizaciones"
         ],
         "summary": "Crea una organización con su primer administrador",
-        "description": "Permiso: administrador de plataforma. La organización y la membresía se crean juntas. El usuario indicado debe estar activo.",
+        "description": "Permiso: administrador de plataforma. La organización y la membresía se crean en una sola transacción. El usuario indicado debe estar activo y haber activado su cuenta.",
         "x-permission": "administrador de plataforma",
         "security": [
           {
@@ -2214,7 +2214,7 @@
             }
           },
           "409": {
-            "description": "USER_INACTIVE",
+            "description": "USER_INACTIVE, USER_NOT_ACTIVATED",
             "content": {
               "application/json": {
                 "schema": {
@@ -2223,6 +2223,9 @@
                 "examples": {
                   "error-user-inactive": {
                     "$ref": "fixtures/error-user-inactive.json"
+                  },
+                  "error-user-not-activated": {
+                    "$ref": "fixtures/error-user-not-activated.json"
                   }
                 }
               }

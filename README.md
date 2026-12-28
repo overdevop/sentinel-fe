@@ -43,7 +43,7 @@ npm start
 | Comando | Qué hace |
 |---|---|
 | `npm start` | Inicia el servidor de desarrollo en `http://localhost:4200` |
-| `npm run check` | Ejecuta formato, lint, tipos, pruebas y build |
+| `npm run check` | Ejecuta formato, lint, contrato, tipos, pruebas y build |
 | `npm run lint` | Comprueba el código y las plantillas |
 | `npm run typecheck` | Comprueba los tipos |
 | `npm run format` | Corrige el formato |
@@ -62,7 +62,7 @@ src/app/
 
 ## Integración continua
 
-Cada pull request hacia `main` ejecuta el check **Calidad**: instalación desde el lockfile, formato, lint, tipos, pruebas y build de producción. Es el check que debe ser obligatorio en la protección de `main`.
+Cada pull request hacia `main` ejecuta el check **Calidad**: instalación desde el lockfile, formato, lint, contrato, tipos, pruebas y build de producción. Es el check que debe ser obligatorio en la protección de `main`.
 
 ## Repositorios
 
