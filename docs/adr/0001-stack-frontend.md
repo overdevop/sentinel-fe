@@ -1,6 +1,6 @@
 # 0001. Stack y versiones del frontend
 
-- **Estado:** Propuesto
+- **Estado:** Aceptado
 - **Fecha:** 2026-12-28
 - **Issue:** #1
 
@@ -87,7 +87,9 @@ Se instaló el conjunto en un proyecto desechable, fuera del repositorio, con No
 | `npm audit` con `overrides` | 0 vulnerabilidades |
 | Instalación de `openapi-typescript` | Rechazada por conflicto |
 
-**No se comprobó** la ejecución de Playwright en navegadores ni la construcción de las imágenes. Se validarán en los issues de CI y Docker.
+**No se comprobó** la ejecución de Playwright en navegadores ni la construcción de las imágenes.
+
+La aceptación cubre las ramas elegidas. Las versiones exactas de esos componentes quedan sujetas a su ejecución real en los issues de CI (#3), Docker (#4) y pruebas E2E, y no se consideran validadas hasta entonces.
 
 ## Referencias
 
