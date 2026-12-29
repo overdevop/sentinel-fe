@@ -83,6 +83,8 @@ export class Session {
     return this.api.get<GetMeData, GetMeResponses>('/me').pipe(
       map((response) => response.data),
       tap((user) => {
+        // Otra persona pudo iniciar sesión en este navegador: no hereda la organización elegida.
+        if (this.current()?.id !== user.id) this.organization.select(null);
         this.current.set(user);
         this.lastNotice.set(null);
       }),
@@ -91,8 +93,20 @@ export class Session {
 
   /** El navegador restauró la página tal como estaba: la sesión pudo cerrarse mientras tanto. */
   private recheck(): void {
-    this.current.set(undefined);
-    void this.router.navigateByUrl(this.router.url, { onSameUrlNavigation: 'reload' });
+    if (!this.current()) {
+      this.current.set(undefined);
+      return;
+    }
+
+    this.fetchUser().subscribe({
+      error: (error: unknown) => {
+        // Con un 401, expire() ya limpió la sesión y redirigió con el aviso.
+        if (error instanceof ApiError && error.status === 401) return;
+        // No se sabe si la sesión sigue abierta: el guard vuelve a preguntar y muestra el fallo.
+        this.current.set(undefined);
+        void this.router.navigateByUrl(this.router.url, { onSameUrlNavigation: 'reload' });
+      },
+    });
   }
 
   private expire(): void {

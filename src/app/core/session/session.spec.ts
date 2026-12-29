@@ -214,15 +214,48 @@ describe('sesión', () => {
     },
   );
 
-  it('vuelve a comprobar la sesión si el navegador restaura la página', async () => {
-    await visitAuthenticated('/privada');
+  describe('si el navegador restaura la página', () => {
+    const restore = async () => {
+      await visitAuthenticated('/privada');
+      TestBed.inject(ActiveOrganization).select('org-1');
+      window.dispatchEvent(Object.assign(new Event('pageshow'), { persisted: true }));
+      await settle();
+    };
 
-    window.dispatchEvent(Object.assign(new Event('pageshow'), { persisted: true }));
-    await settle();
-    await reply('/api/v1/me', unauthenticated.value, 401);
+    it('avisa que la sesión venció y descarta la organización', async () => {
+      await restore();
+      await reply('/api/v1/me', unauthenticated.value, 401);
 
-    expect(router.url).toBe('/login?returnUrl=%2Fprivada');
-    expect(text()).not.toContain('Admin Demo');
+      expect(router.url).toBe('/login?returnUrl=%2Fprivada');
+      expect(text()).toContain('Tu sesión venció');
+      expect(text()).not.toContain('Admin Demo');
+      expect(TestBed.inject(ActiveOrganization).id()).toBeNull();
+    });
+
+    it('continúa si la sesión sigue abierta', async () => {
+      await restore();
+      await reply('/api/v1/me', me.value);
+
+      expect(router.url).toBe('/privada');
+      expect(TestBed.inject(ActiveOrganization).id()).toBe('org-1');
+    });
+
+    it('descarta la organización si ahora la sesión es de otra persona', async () => {
+      await restore();
+      await reply('/api/v1/me', { data: { ...me.value.data, id: 'otra', name: 'Otra Demo' } });
+
+      expect(text()).toContain('Otra Demo');
+      expect(TestBed.inject(ActiveOrganization).id()).toBeNull();
+    });
+
+    it('no conserva la página si no se puede comprobar la sesión', async () => {
+      await restore();
+      await reply('/api/v1/me', unavailable.value, 503);
+      await reply('/api/v1/me', unavailable.value, 503);
+
+      expect(text()).toContain('SENTINEL no está disponible');
+      expect(text()).not.toContain('Admin Demo');
+    });
   });
 
   it('no reutiliza respuestas guardadas por el navegador', async () => {
