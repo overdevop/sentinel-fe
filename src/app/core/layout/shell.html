@@ -6,6 +6,12 @@
     <span class="visually-hidden">Abrir menú</span>
   </button>
   <a class="brand" routerLink="/">SENTINEL</a>
+  @if (user(); as user) {
+    <span class="user">{{ user.name }}</span>
+    <button class="logout" type="button" [disabled]="closing()" (click)="logout()">
+      Cerrar sesión
+    </button>
+  }
 </header>
 
 <aside class="sidebar">
@@ -25,6 +31,11 @@
 </dialog>
 
 <main #main id="contenido" class="content" tabindex="-1">
+  <div role="alert">
+    @if (logoutError(); as message) {
+      <p class="alert">{{ message }}</p>
+    }
+  </div>
   <router-outlet />
 </main>
 

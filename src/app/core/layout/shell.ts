@@ -1,8 +1,10 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, ElementRef, inject, viewChild } from '@angular/core';
+import { Component, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter, skip } from 'rxjs';
+import { ApiError } from '../api/api-error';
+import { Session } from '../session/session';
 import { NAVIGATION } from './navigation';
 
 @Component({
@@ -12,23 +14,43 @@ import { NAVIGATION } from './navigation';
   styleUrl: './shell.scss',
 })
 export class Shell {
-  protected readonly navigation = NAVIGATION;
+  private readonly session = inject(Session);
 
+  protected readonly navigation = NAVIGATION;
+  protected readonly user = this.session.user;
+  protected readonly closing = signal(false);
+  protected readonly logoutError = signal<string | null>(null);
   private readonly main = viewChild.required<ElementRef<HTMLElement>>('main');
   private readonly menu = viewChild.required<ElementRef<HTMLDialogElement>>('menu');
 
   constructor() {
     // Tras cambiar de página, el foco pasa al contenido. En la carga inicial no se mueve.
-    inject(Router)
-      .events.pipe(
+    const router = inject(Router);
+    router.events
+      .pipe(
         filter((event) => event instanceof NavigationEnd),
-        skip(1),
+        skip(router.navigated ? 0 : 1),
         takeUntilDestroyed(),
       )
       .subscribe(() => {
         this.closeMenu();
         this.focusMain();
       });
+  }
+
+  protected logout(): void {
+    if (this.closing()) return;
+
+    this.closing.set(true);
+    this.logoutError.set(null);
+    this.session.logout().subscribe({
+      error: (error: unknown) => {
+        this.closing.set(false);
+        // Con un 401 la sesión ya había terminado y Session se encarga de redirigir.
+        if (error instanceof ApiError && error.status === 401) return;
+        this.logoutError.set('No se pudo cerrar la sesión. Sigue abierta: inténtalo de nuevo.');
+      },
+    });
   }
 
   protected openMenu(): void {
