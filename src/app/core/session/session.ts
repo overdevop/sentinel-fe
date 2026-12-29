@@ -2,9 +2,11 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import {
+  EMPTY,
   Observable,
   Subject,
   catchError,
+  exhaustMap,
   fromEvent,
   map,
   of,
@@ -50,7 +52,12 @@ export class Session {
   readonly notice = this.lastNotice.asReadonly();
 
   constructor() {
-    inject(SessionEvents).unauthenticated$.subscribe(() => this.expire());
+    const events = inject(SessionEvents);
+    events.unauthenticated$.subscribe(() => this.expire());
+    events.organizationDenied$
+      // Si no se puede actualizar, se conserva lo que ya se mostraba: el backend sigue negando el acceso.
+      .pipe(exhaustMap(() => this.refresh().pipe(catchError(() => EMPTY))))
+      .subscribe();
 
     fromEvent<PageTransitionEvent>(window, 'pageshow')
       .pipe(takeUntilDestroyed())
@@ -91,6 +98,11 @@ export class Session {
     );
   }
 
+  /** Vuelve a pedir el usuario y sus membresías. */
+  refresh(): Observable<Me> {
+    return this.fetchUser();
+  }
+
   private fetchUser(): Observable<Me> {
     return this.api.get<GetMeData, GetMeResponses>('/me').pipe(
       map((response) => response.data),
@@ -98,7 +110,9 @@ export class Session {
       takeUntil(this.ended),
       tap((user) => {
         // Otra persona pudo iniciar sesión en este navegador: no hereda la organización elegida.
-        if (this.current()?.id !== user.id) this.organization.select(null);
+        const previous = this.current();
+        if (previous && previous.id !== user.id) this.organization.clear();
+        this.organization.update(user.memberships);
         this.current.set(user);
         this.lastNotice.set(null);
       }),
@@ -135,7 +149,7 @@ export class Session {
   private clear(notice: SessionNotice): void {
     this.ended.next();
     this.current.set(null);
-    this.organization.select(null);
+    this.organization.clear();
     this.lastNotice.set(notice);
   }
 }

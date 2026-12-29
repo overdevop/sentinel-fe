@@ -35,11 +35,33 @@
     @if (logoutError(); as message) {
       <p class="alert">{{ message }}</p>
     }
+    @if (organization.lost(); as name) {
+      <p class="alert">
+        Ya no tienes acceso a {{ name }}.
+        @if (organization.current(); as current) {
+          Ahora consultas {{ current.organization.name }}.
+        }
+      </p>
+    }
   </div>
-  <router-outlet />
+  <p class="visually-hidden" role="status">{{ organizationNotice() }}</p>
+  @if (organization.current(); as current) {
+    <p class="organization">
+      <span class="visually-hidden">Organización:</span> {{ current.organization.name }}
+    </p>
+  }
+  <!-- Al cambiar de organización se crea de nuevo la página, sin conservar datos de la anterior. -->
+  @for (id of [organization.id()]; track id) {
+    @if (id) {
+      <router-outlet />
+    } @else {
+      <app-no-organization />
+    }
+  }
 </main>
 
 <ng-template #links>
+  <app-organization-switcher (switched)="organizationSwitched()" />
   <nav aria-label="Principal">
     <ul class="links">
       @for (item of navigation; track item.path) {
