@@ -4,12 +4,22 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter, skip } from 'rxjs';
 import { ApiError } from '../api/api-error';
+import { ActiveOrganization } from '../organization/active-organization';
+import { NoOrganization } from '../organization/no-organization';
+import { OrganizationSwitcher } from '../organization/organization-switcher';
 import { Session } from '../session/session';
 import { NAVIGATION } from './navigation';
 
 @Component({
   selector: 'app-shell',
-  imports: [NgTemplateOutlet, RouterLink, RouterLinkActive, RouterOutlet],
+  imports: [
+    NgTemplateOutlet,
+    NoOrganization,
+    OrganizationSwitcher,
+    RouterLink,
+    RouterLinkActive,
+    RouterOutlet,
+  ],
   templateUrl: './shell.html',
   styleUrl: './shell.scss',
 })
@@ -18,6 +28,8 @@ export class Shell {
 
   protected readonly navigation = NAVIGATION;
   protected readonly user = this.session.user;
+  protected readonly organization = inject(ActiveOrganization);
+  protected readonly organizationNotice = signal('');
   protected readonly closing = signal(false);
   protected readonly logoutError = signal<string | null>(null);
   private readonly main = viewChild.required<ElementRef<HTMLElement>>('main');
@@ -36,6 +48,13 @@ export class Shell {
         this.closeMenu();
         this.focusMain();
       });
+  }
+
+  protected organizationSwitched(): void {
+    this.closeMenu();
+    this.focusMain();
+    const name = this.organization.current()?.organization.name;
+    this.organizationNotice.set(name ? `Ahora consultas ${name}.` : '');
   }
 
   protected logout(): void {

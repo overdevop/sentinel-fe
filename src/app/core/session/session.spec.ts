@@ -72,6 +72,7 @@ describe('sesión', () => {
   );
 
   beforeEach(async () => {
+    sessionStorage.clear();
     document.cookie = 'XSRF-TOKEN=a; path=/';
     HTMLDialogElement.prototype.close = function () {
       this.open = false;
@@ -170,7 +171,6 @@ describe('sesión', () => {
   it('cierra la sesión y no permite volver con el botón atrás', async () => {
     await visitAuthenticated('/');
     await visit('/privada');
-    TestBed.inject(ActiveOrganization).select('org-1');
 
     await click('Cerrar sesión');
     await reply('/auth/logout', null, 204);
@@ -217,7 +217,6 @@ describe('sesión', () => {
   describe('si el navegador restaura la página', () => {
     const restore = async () => {
       await visitAuthenticated('/privada');
-      TestBed.inject(ActiveOrganization).select('org-1');
       window.dispatchEvent(Object.assign(new Event('pageshow'), { persisted: true }));
       await settle();
     };
@@ -237,12 +236,16 @@ describe('sesión', () => {
       await reply('/api/v1/me', me.value);
 
       expect(router.url).toBe('/privada');
-      expect(TestBed.inject(ActiveOrganization).id()).toBe('org-1');
+      expect(TestBed.inject(ActiveOrganization).id()).toBe(
+        me.value.data.memberships[0]?.organization.id,
+      );
     });
 
     it('descarta la organización si ahora la sesión es de otra persona', async () => {
       await restore();
-      await reply('/api/v1/me', { data: { ...me.value.data, id: 'otra', name: 'Otra Demo' } });
+      await reply('/api/v1/me', {
+        data: { ...me.value.data, id: 'otra', name: 'Otra Demo', memberships: [] },
+      });
 
       expect(text()).toContain('Otra Demo');
       expect(TestBed.inject(ActiveOrganization).id()).toBeNull();

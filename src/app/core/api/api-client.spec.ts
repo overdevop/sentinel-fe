@@ -30,6 +30,11 @@ import { provideApi } from './provide-api';
 
 const CSRF_URL = '/sanctum/csrf-cookie';
 
+const selectOrganization = (id: string) =>
+  TestBed.inject(ActiveOrganization).update([
+    { id: `m-${id}`, organization: { id, name: id }, role: 'observer', permissions: [] },
+  ]);
+
 describe('ApiClient', () => {
   let api: ApiClient;
   let http: HttpTestingController;
@@ -50,6 +55,7 @@ describe('ApiClient', () => {
   };
 
   beforeEach(() => {
+    sessionStorage.clear();
     clearToken();
     TestBed.configureTestingModule({
       providers: [
@@ -232,7 +238,7 @@ describe('ApiClient', () => {
 
     it('no envía el token ni la organización a otro origen', () => {
       setToken('a');
-      TestBed.inject(ActiveOrganization).select('org-1');
+      selectOrganization('org-1');
       TestBed.inject(HttpClient).post('https://otro.example.com/api/v1/x', {}).subscribe();
 
       const { headers } = http.expectOne('https://otro.example.com/api/v1/x').request;
@@ -241,9 +247,24 @@ describe('ApiClient', () => {
   });
 
   describe('organización activa', () => {
+    it('descarta las lecturas pendientes al cambiar, pero no las escrituras', () => {
+      setToken('a');
+      selectOrganization('org-1');
+      const received = vi.fn();
+      const url = '/memberships';
+      api.get<ListMembershipsData, ListMembershipsResponses>(url).subscribe(received);
+      TestBed.inject(HttpClient).post('/api/v1/x', {}).subscribe();
+
+      selectOrganization('org-2');
+
+      expect(http.expectOne('/api/v1/memberships').cancelled).toBe(true);
+      expect(http.expectOne('/api/v1/x').cancelled).toBe(false);
+      expect(received).not.toHaveBeenCalled();
+    });
+
     it('se envía solo en las rutas que dependen de ella', () => {
       setToken('a');
-      TestBed.inject(ActiveOrganization).select('org-1');
+      selectOrganization('org-1');
 
       api.get<ListMembershipsData, ListMembershipsResponses>('/memberships').subscribe();
       getMe().subscribe();
@@ -256,11 +277,12 @@ describe('ApiClient', () => {
     });
   });
 
-  it('no guarda nada en el almacenamiento del navegador', () => {
-    TestBed.inject(ActiveOrganization).select('org-1');
+  it('solo guarda en el navegador el identificador de la organización', () => {
+    selectOrganization('org-1');
     getMe().subscribe();
     http.expectOne('/api/v1/me').flush(me.value);
 
-    expect(localStorage.length + sessionStorage.length).toBe(0);
+    expect({ ...localStorage }).toEqual({});
+    expect({ ...sessionStorage }).toEqual({ 'sentinel.organization': 'org-1' });
   });
 });
