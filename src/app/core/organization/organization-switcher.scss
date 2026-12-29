@@ -7,9 +7,7 @@
 
 form {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
   gap: var(--space-2);
-  align-items: end;
 }
 
 label,
@@ -45,8 +43,8 @@ select {
 
 button {
   min-height: var(--control-size);
-  padding-inline: var(--space-2);
-  border: 0;
+  padding-inline: var(--space-3);
+  border: 1px solid var(--color-control-border);
   border-radius: var(--radius);
   background: none;
   color: var(--color-accent);

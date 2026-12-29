@@ -173,9 +173,7 @@
     padding-inline: var(--space-6);
   }
 
-  // En escritorio la organización ya figura en la barra lateral.
-  .header .menu-button,
-  .organization {
+  .header .menu-button {
     display: none;
   }
 
