@@ -1,0 +1,39 @@
+// Única fuente de colores, tipografía y espaciado. Los componentes usan solo estas variables.
+:root {
+  color-scheme: dark;
+
+  // Superficies
+  --color-background: #11181c;
+  --color-surface: #19242a;
+  --color-navigation: #0d2831;
+  --color-selected: #174452;
+  --color-border: #33454e;
+
+  // Texto: contraste mínimo de 4.5:1 sobre todas las superficies
+  --color-text: #e8eef0;
+  --color-text-muted: #aebdc3;
+  --color-accent: #6accdf;
+
+  // Tipografía
+  --font-sans: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.5rem;
+  --weight-regular: 400;
+  --weight-strong: 600;
+
+  // Espaciado
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+
+  // Forma y medidas
+  --radius: 0.375rem;
+  --control-size: 2.75rem;
+  --header-height: 3.5rem;
+  --navigation-width: 15rem;
+}
