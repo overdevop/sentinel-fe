@@ -1,0 +1,11 @@
+{
+  "summary": "401 UNAUTHENTICATED",
+  "value": {
+    "error": {
+      "code": "UNAUTHENTICATED",
+      "message": "Inicia sesión para continuar.",
+      "requestId": "req-ejemplo-0001",
+      "details": {}
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "summary": "419 CSRF_TOKEN_MISMATCH",
+  "value": {
+    "error": {
+      "code": "CSRF_TOKEN_MISMATCH",
+      "message": "La sesión del formulario venció. Inténtalo de nuevo.",
+      "requestId": "req-ejemplo-0001",
+      "details": {}
+    }
+  }
+}

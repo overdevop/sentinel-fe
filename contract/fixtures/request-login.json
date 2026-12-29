@@ -1,0 +1,7 @@
+{
+  "summary": "Solicitud",
+  "value": {
+    "email": "admin.a@example.com",
+    "password": "clave-ficticia-de-ejemplo"
+  }
+}

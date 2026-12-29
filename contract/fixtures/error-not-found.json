@@ -1,0 +1,11 @@
+{
+  "summary": "404 NOT_FOUND",
+  "value": {
+    "error": {
+      "code": "NOT_FOUND",
+      "message": "El recurso no existe o no está disponible.",
+      "requestId": "req-ejemplo-0001",
+      "details": {}
+    }
+  }
+}

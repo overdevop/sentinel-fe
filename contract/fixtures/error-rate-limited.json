@@ -1,0 +1,13 @@
+{
+  "summary": "429 RATE_LIMITED",
+  "value": {
+    "error": {
+      "code": "RATE_LIMITED",
+      "message": "Demasiados intentos. Espera antes de volver a intentarlo.",
+      "requestId": "req-ejemplo-0001",
+      "details": {
+        "retryAfterSeconds": 60
+      }
+    }
+  }
+}

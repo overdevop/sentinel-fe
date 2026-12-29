@@ -1,0 +1,47 @@
+{
+  "summary": "Página con más resultados",
+  "value": {
+    "data": [
+      {
+        "id": "01jexusr000000000000000001",
+        "name": "Plataforma Demo",
+        "email": "plataforma@example.com",
+        "status": "active",
+        "isPlatformAdmin": true,
+        "activatedAt": "2026-01-15T12:00:00Z",
+        "createdAt": "2026-01-15T12:00:00Z"
+      },
+      {
+        "id": "01jexusr000000000000000002",
+        "name": "Admin Demo",
+        "email": "admin.a@example.com",
+        "status": "active",
+        "isPlatformAdmin": false,
+        "activatedAt": "2026-01-15T12:00:00Z",
+        "createdAt": "2026-01-15T12:00:00Z"
+      },
+      {
+        "id": "01jexusr000000000000000003",
+        "name": "Desarrollo Demo",
+        "email": "desarrollo@example.com",
+        "status": "active",
+        "isPlatformAdmin": false,
+        "activatedAt": "2026-01-15T12:00:00Z",
+        "createdAt": "2026-01-15T12:00:00Z"
+      },
+      {
+        "id": "01jexusr000000000000000004",
+        "name": "Inactivo Demo",
+        "email": "inactivo@example.com",
+        "status": "inactive",
+        "isPlatformAdmin": false,
+        "activatedAt": "2026-01-15T12:00:00Z",
+        "createdAt": "2026-01-15T12:00:00Z"
+      }
+    ],
+    "meta": {
+      "nextCursor": "cursor-ejemplo",
+      "hasMore": true
+    }
+  }
+}

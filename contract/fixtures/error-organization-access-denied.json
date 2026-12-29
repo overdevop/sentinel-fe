@@ -1,0 +1,11 @@
+{
+  "summary": "403 ORGANIZATION_ACCESS_DENIED",
+  "value": {
+    "error": {
+      "code": "ORGANIZATION_ACCESS_DENIED",
+      "message": "No tienes acceso a esta organización.",
+      "requestId": "req-ejemplo-0001",
+      "details": {}
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "summary": "409 LAST_ORGANIZATION_ADMIN",
+  "value": {
+    "error": {
+      "code": "LAST_ORGANIZATION_ADMIN",
+      "message": "La organización debe conservar al menos un administrador activo.",
+      "requestId": "req-ejemplo-0001",
+      "details": {}
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "summary": "403 SELF_ROLE_CHANGE",
+  "value": {
+    "error": {
+      "code": "SELF_ROLE_CHANGE",
+      "message": "No puedes cambiar tu propio rol.",
+      "requestId": "req-ejemplo-0001",
+      "details": {}
+    }
+  }
+}

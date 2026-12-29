@@ -1,0 +1,11 @@
+{
+  "summary": "500 INTERNAL_ERROR",
+  "value": {
+    "error": {
+      "code": "INTERNAL_ERROR",
+      "message": "Ocurrió un error inesperado.",
+      "requestId": "req-ejemplo-0001",
+      "details": {}
+    }
+  }
+}

@@ -40,6 +40,10 @@ jobs:
         if: ${{ !cancelled() }}
         run: npm run lint
 
+      - name: Tipos del contrato
+        if: ${{ !cancelled() }}
+        run: npm run contract:check
+
       - name: Tipos
         if: ${{ !cancelled() }}
         run: npm run typecheck

@@ -1,0 +1,11 @@
+{
+  "summary": "422 ACTIVATION_TOKEN_INVALID",
+  "value": {
+    "error": {
+      "code": "ACTIVATION_TOKEN_INVALID",
+      "message": "El enlace no es válido o venció.",
+      "requestId": "req-ejemplo-0001",
+      "details": {}
+    }
+  }
+}

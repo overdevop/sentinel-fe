@@ -1,0 +1,11 @@
+{
+  "summary": "409 LAST_PLATFORM_ADMIN",
+  "value": {
+    "error": {
+      "code": "LAST_PLATFORM_ADMIN",
+      "message": "Debe quedar al menos un administrador de plataforma activo.",
+      "requestId": "req-ejemplo-0001",
+      "details": {}
+    }
+  }
+}

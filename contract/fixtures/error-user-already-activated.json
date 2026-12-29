@@ -1,0 +1,11 @@
+{
+  "summary": "409 USER_ALREADY_ACTIVATED",
+  "value": {
+    "error": {
+      "code": "USER_ALREADY_ACTIVATED",
+      "message": "La cuenta ya fue activada.",
+      "requestId": "req-ejemplo-0001",
+      "details": {}
+    }
+  }
+}

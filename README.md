@@ -43,7 +43,7 @@ npm start
 | Comando | Qué hace |
 |---|---|
 | `npm start` | Inicia el servidor de desarrollo en `http://localhost:4200` |
-| `npm run check` | Ejecuta formato, lint, tipos, pruebas y build |
+| `npm run check` | Ejecuta formato, lint, contrato, tipos, pruebas y build |
 | `npm run lint` | Comprueba el código y las plantillas |
 | `npm run typecheck` | Comprueba los tipos |
 | `npm run format` | Corrige el formato |
@@ -51,6 +51,8 @@ npm start
 | `npm run build` | Genera la versión de producción |
 
 La configuración por entorno está en `src/environments`. Esos archivos se publican con la aplicación, así que no deben contener secretos.
+
+El acceso a la API pasa siempre por `ApiClient` (`src/app/core/api`), con tipos generados desde el [contrato](contract/README.md). El lint impide usar `HttpClient` en el resto de la aplicación.
 
 ```text
 src/app/
@@ -60,7 +62,7 @@ src/app/
 
 ## Integración continua
 
-Cada pull request hacia `main` ejecuta el check **Calidad**: instalación desde el lockfile, formato, lint, tipos, pruebas y build de producción. Es el check que debe ser obligatorio en la protección de `main`.
+Cada pull request hacia `main` ejecuta el check **Calidad**: instalación desde el lockfile, formato, lint, contrato, tipos, pruebas y build de producción. Es el check que debe ser obligatorio en la protección de `main`.
 
 ## Repositorios
 
