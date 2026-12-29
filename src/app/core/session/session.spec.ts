@@ -248,6 +248,20 @@ describe('sesión', () => {
       expect(TestBed.inject(ActiveOrganization).id()).toBeNull();
     });
 
+    it('no recupera la sesión si se cierra antes de recibir la respuesta', async () => {
+      await restore();
+      const pending = http.expectOne('/api/v1/me');
+      await click('Cerrar sesión');
+      await reply('/auth/logout', null, 204);
+      if (!pending.cancelled) pending.flush(me.value);
+      await settle();
+
+      expect(text()).toContain('Cerraste sesión.');
+      await visit('/privada');
+      expect(router.url).toBe('/login?returnUrl=%2Fprivada');
+      expect(text()).not.toContain('Admin Demo');
+    });
+
     it('no conserva la página si no se puede comprobar la sesión', async () => {
       await restore();
       await reply('/api/v1/me', unavailable.value, 503);

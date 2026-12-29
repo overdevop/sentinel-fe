@@ -1,7 +1,18 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
-import { Observable, catchError, fromEvent, map, of, switchMap, tap, throwError } from 'rxjs';
+import {
+  Observable,
+  Subject,
+  catchError,
+  fromEvent,
+  map,
+  of,
+  switchMap,
+  takeUntil,
+  tap,
+  throwError,
+} from 'rxjs';
 import { ApiClient } from '../api/api-client';
 import { ApiError } from '../api/api-error';
 import {
@@ -31,6 +42,7 @@ export class Session {
 
   /** `undefined` mientras no se haya consultado la API. */
   private readonly current = signal<Me | null | undefined>(undefined);
+  private readonly ended = new Subject<void>();
   private readonly lastNotice = signal<SessionNotice | null>(null);
 
   readonly user = computed(() => this.current() ?? null);
@@ -82,6 +94,8 @@ export class Session {
   private fetchUser(): Observable<Me> {
     return this.api.get<GetMeData, GetMeResponses>('/me').pipe(
       map((response) => response.data),
+      // Una respuesta tardía no debe restaurar una sesión que ya terminó.
+      takeUntil(this.ended),
       tap((user) => {
         // Otra persona pudo iniciar sesión en este navegador: no hereda la organización elegida.
         if (this.current()?.id !== user.id) this.organization.select(null);
@@ -119,6 +133,7 @@ export class Session {
   }
 
   private clear(notice: SessionNotice): void {
+    this.ended.next();
     this.current.set(null);
     this.organization.select(null);
     this.lastNotice.set(notice);
