@@ -4,10 +4,11 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { environment } from '../environments/environment';
 import { appConfig } from './app.config';
 import { APP_CONFIG } from './core/config/app-config';
+import { provideFakeSession } from './core/session/session.testing';
 
 describe('aplicación', () => {
   beforeEach(() => {
-    TestBed.configureTestingModule({ providers: appConfig.providers });
+    TestBed.configureTestingModule({ providers: [appConfig.providers, provideFakeSession()] });
   });
 
   it.each([

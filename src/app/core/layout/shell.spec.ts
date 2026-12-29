@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from '../../app.routes';
+import { provideFakeSession } from '../session/session.testing';
 import { NAVIGATION } from './navigation';
 
 describe('Shell', () => {
@@ -23,7 +24,7 @@ describe('Shell', () => {
       this.open = false;
     };
 
-    TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
+    TestBed.configureTestingModule({ providers: [provideRouter(routes), provideFakeSession()] });
     harness = await RouterTestingHarness.create('/');
     page = harness.fixture.nativeElement as HTMLElement;
     document.body.append(page);

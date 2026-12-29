@@ -41,7 +41,7 @@ module.exports = defineConfig([
   },
   {
     files: ['src/app/**/*.ts'],
-    ignores: ['src/app/core/api/**', 'src/app/app.config.ts', '**/*.spec.ts'],
+    ignores: ['src/app/core/api/**', 'src/app/app.config.ts', '**/*.spec.ts', '**/*.testing.ts'],
     rules: {
       'no-restricted-imports': [
         'error',

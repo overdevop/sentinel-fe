@@ -8,11 +8,14 @@
   --color-navigation: #0d2831;
   --color-selected: #174452;
   --color-border: #33454e;
+  --color-control-border: #7b919b; // Mínimo de 3:1 para identificar un control
 
   // Texto: contraste mínimo de 4.5:1 sobre todas las superficies
   --color-text: #e8eef0;
   --color-text-muted: #aebdc3;
   --color-accent: #6accdf;
+  --color-on-accent: #11181c;
+  --color-danger: #ffb3a7;
 
   // Tipografía
   --font-sans: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;

@@ -50,6 +50,8 @@ export class ApiClient {
     return this.http.request<R[keyof R]>(method, this.resolve(url, options.path), {
       body: options.body,
       params: toParams(options.query),
+      // Al volver atrás, el navegador podría mostrar datos guardados de una sesión ya cerrada.
+      cache: 'no-store',
     });
   }
 
