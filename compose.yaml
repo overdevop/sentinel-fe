@@ -1,0 +1,40 @@
+name: sentinel-fe
+
+services:
+  frontend:
+    build:
+      context: .
+      args:
+        APP_UID: ${APP_UID:-1000}
+    image: sentinel-fe:development
+    volumes:
+      - .:/app
+      # Dependencias de Linux, separadas de las de tu equipo.
+      - node_modules:/app/node_modules
+      - angular_cache:/app/.angular
+    # No publica puertos: se accede por el proxy de sentinel-be, en el mismo origen que la API.
+    networks: [default, web]
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:4200/').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))",
+        ]
+      interval: 5s
+      timeout: 5s
+      start_period: 120s
+      retries: 10
+    security_opt: ['no-new-privileges:true']
+    restart: unless-stopped
+
+networks:
+  # La crea sentinel-be. Solo la comparten el proxy y el frontend.
+  web:
+    name: ${SENTINEL_WEB_NETWORK:-sentinel_web}
+    external: true
+
+volumes:
+  node_modules:
+  angular_cache:

@@ -33,6 +33,25 @@ Las versiones exactas y sus motivos están en el [ADR 0001](docs/adr/0001-stack-
 
 ## Desarrollo
 
+### Con Docker, junto a la API
+
+La sesión necesita que el frontend y la API compartan origen. Levanta primero [sentinel-be](https://github.com/overdevop/sentinel-be) con `bin/setup` y después, en este repositorio:
+
+```bash
+docker compose up -d --wait
+```
+
+La aplicación queda en `http://localhost:8080`, a través del proxy de `sentinel-be`, y se actualiza al guardar un archivo. El contenedor no publica puertos ni alcanza MariaDB o Redis.
+
+| Situación | Qué hacer |
+|---|---|
+| Cambió `package-lock.json` | `docker compose restart frontend` |
+| Ver los errores de compilación | `docker compose logs -f frontend` |
+| Tu usuario de Linux no tiene el UID 1000 | `APP_UID=$(id -u) docker compose build` |
+| Falta la red `sentinel_web` | Levanta antes `sentinel-be` |
+
+### Sin Docker
+
 Necesitas Node.js 26.15.1 o posterior dentro de la versión 26, y npm 11.21.3 o posterior dentro de la 11.
 
 ```bash
@@ -42,7 +61,7 @@ npm start
 
 | Comando | Qué hace |
 |---|---|
-| `npm start` | Inicia el servidor de desarrollo en `http://localhost:4200` |
+| `npm start` | Inicia el servidor de desarrollo en `http://localhost:4200`, sin API |
 | `npm run check` | Ejecuta formato, lint, contrato, tipos, pruebas y build |
 | `npm run lint` | Comprueba el código y las plantillas |
 | `npm run typecheck` | Comprueba los tipos |
