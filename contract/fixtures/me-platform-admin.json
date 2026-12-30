@@ -2,7 +2,7 @@
   "summary": "Administrador de plataforma sin acceso a datos de organizaciones",
   "value": {
     "data": {
-      "id": "01jexusr000000000000000001",
+      "id": "01jexvsr000000000000000001",
       "name": "Plataforma Demo",
       "email": "plataforma@example.com",
       "isPlatformAdmin": true,
