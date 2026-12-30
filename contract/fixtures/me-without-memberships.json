@@ -2,7 +2,7 @@
   "summary": "Usuario sin organizaciones activas",
   "value": {
     "data": {
-      "id": "01jexusr000000000000000006",
+      "id": "01jexvsr000000000000000006",
       "name": "Sin Acceso Demo",
       "email": "sin.acceso@example.com",
       "isPlatformAdmin": false,

@@ -436,6 +436,10 @@ export type GetHealthData = {
 
 export type GetHealthErrors = {
     /**
+     * RATE_LIMITED
+     */
+    429: Error;
+    /**
      * INTERNAL_ERROR
      */
     500: Error;

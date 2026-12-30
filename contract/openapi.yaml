@@ -458,6 +458,29 @@
               }
             }
           },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "error-rate-limited": {
+                    "$ref": "fixtures/error-rate-limited.json"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Segundos de espera."
+              }
+            }
+          },
           "500": {
             "description": "INTERNAL_ERROR",
             "content": {
