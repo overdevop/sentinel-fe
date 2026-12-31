@@ -46,9 +46,19 @@ export class Activation {
   protected readonly step = linkedSignal<Step>(() => (this.token.value() ? 'form' : 'invalid'));
   protected readonly heading = computed(() => HEADINGS[this.step()]);
   protected readonly pending = signal(false);
-  protected readonly passwordErrors = signal<readonly string[]>([]);
-  protected readonly mismatch = signal(false);
-  protected readonly error = signal<ApiError | null>(null);
+  // Los errores de un enlace no corresponden al siguiente.
+  protected readonly passwordErrors = linkedSignal<string | null, readonly string[]>({
+    source: this.token.value,
+    computation: () => [],
+  });
+  protected readonly mismatch = linkedSignal({
+    source: this.token.value,
+    computation: () => false,
+  });
+  protected readonly error = linkedSignal<string | null, ApiError | null>({
+    source: this.token.value,
+    computation: () => null,
+  });
   /** La referencia solo ayuda cuando el fallo es del servicio. */
   protected readonly reference = computed(() => {
     const error = this.error();
@@ -85,11 +95,14 @@ export class Activation {
       .subscribe({
         next: () => {
           this.pending.set(false);
+          if (this.token.value() !== token) return;
           this.show('saved');
           this.continueToLogin();
         },
         error: (error: unknown) => {
           this.pending.set(false);
+          // Mientras tanto se abrió otro enlace: esta respuesta no debe descartarlo.
+          if (this.token.value() !== token) return;
           password.value = '';
           repeated.value = '';
           if (!(error instanceof ApiError)) throw error;
@@ -131,11 +144,15 @@ export class Activation {
       .ensureLoaded()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (user) =>
-          user ? this.otherUser.set(user.name) : this.session.requestLoginAfterActivation(),
+        next: (user) => (user ? this.otherUser.set(user.name) : this.requestLogin()),
         // El inicio de sesión vuelve a preguntar e informa el fallo.
-        error: () => this.session.requestLoginAfterActivation(),
+        error: () => this.requestLogin(),
       });
+  }
+
+  private requestLogin(): void {
+    // Si ya se abrió otro enlace, la persona sigue en este formulario.
+    if (this.step() === 'saved') this.session.requestLoginAfterActivation();
   }
 
   /** El formulario desaparece: el foco pasa al título, que explica lo que ocurrió. */

@@ -175,6 +175,41 @@ describe('definir la contraseña', () => {
     expect(http.expectOne('/auth/activate').request.body).toMatchObject({ token: 'otro-token' });
   });
 
+  it.each([
+    { result: 'aceptado', body: null, status: 204 },
+    { result: 'rechazado', body: invalidToken.value, status: 422 },
+  ])('no descarta el enlace nuevo si el anterior es $result después', async ({ body, status }) => {
+    await visit(`/activar#token=${TOKEN}`);
+    await submit();
+    await visit('/activar#token=otro-token');
+    await reply('/auth/activate', body, status);
+
+    expect(heading()).toBe('Definir contraseña');
+    expect(TestBed.inject(Router).url).toBe('/activar');
+    await submit();
+    expect(http.expectOne('/auth/activate').request.body).toMatchObject({ token: 'otro-token' });
+  });
+
+  it('no abandona un enlace nuevo abierto mientras se comprueba la sesión', async () => {
+    await visit(`/activar#token=${TOKEN}`);
+    await submit();
+    await reply('/auth/activate', null, 204);
+    await visit('/activar#token=otro-token');
+    await reply('/api/v1/me', unauthenticated.value, 401);
+
+    expect(TestBed.inject(Router).url).toBe('/activar');
+    expect(heading()).toBe('Definir contraseña');
+  });
+
+  it('no muestra en un enlace los errores del anterior', async () => {
+    await visit(`/activar#token=${TOKEN}`);
+    await submit();
+    await reply('/auth/activate', passwordFailure('password', 'Es demasiado común.'), 422);
+    await visit('/activar#token=otro-token');
+
+    expect(page().textContent).not.toContain('Es demasiado común.');
+  });
+
   it('avisa si hay otra sesión abierta y permite cerrarla', async () => {
     await visit(`/activar#token=${TOKEN}`);
     await submit();
