@@ -26,7 +26,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: overdevop/sentinel-fe
-          ref: ${{ github.repository == 'overdevop/sentinel-fe' && github.ref || 'main' }}
+          ref: ${{ github.repository == 'overdevop/sentinel-fe' && github.sha || 'main' }}
           path: sentinel-fe
           persist-credentials: false
 
@@ -34,7 +34,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: overdevop/sentinel-be
-          ref: ${{ github.repository == 'overdevop/sentinel-be' && github.ref || 'main' }}
+          ref: ${{ github.repository == 'overdevop/sentinel-be' && github.sha || 'main' }}
           path: sentinel-be
           persist-credentials: false
 

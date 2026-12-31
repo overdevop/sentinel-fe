@@ -69,5 +69,9 @@ if [ "$status" != 0 ]; then
   backend_compose logs --no-color --tail 300 api worker proxy >"$results/servicios.log" 2>&1 || true
 fi
 
-node e2e/check-evidence.mjs
+# Unas evidencias que no se pudieron revisar tampoco se conservan.
+if ! node e2e/check-evidence.mjs; then
+  rm -rf "$results"
+  exit 1
+fi
 exit "$status"
