@@ -117,6 +117,14 @@ Puedes definir estas variables al usar Docker:
 | `APP_UID` | UID de tu usuario en Linux, para que los archivos creados sean tuyos | `1000` |
 | `SENTINEL_WEB_NETWORK` | Red que comparte con el proxy de `sentinel-be` | `sentinel_web` |
 
+Para cambiar el UID, guárdalo en `.env`, que Git ignora, y recrea el entorno. Los volúmenes del frontend solo contienen dependencias y caché:
+
+```bash
+echo "APP_UID=$(id -u)" >> .env
+docker compose down --volumes
+docker compose up -d --build --wait
+```
+
 ### Código
 
 El acceso a la API pasa siempre por `ApiClient` (`src/app/core/api`), con tipos generados desde el [contrato](contract/README.md). El lint impide usar `HttpClient` en el resto de la aplicación.
@@ -157,7 +165,7 @@ Si los datos vienen de un proveedor, pasa también su `meta.freshness` en `[fres
 | "SENTINEL no está disponible" | La API no responde. En `sentinel-be`, ejecuta `docker compose ps` y `docker compose logs api` |
 | El puerto 8080 está ocupado | En el `.env` de `sentinel-be`, cambia `APP_PORT`, `APP_URL` y `SANCTUM_STATEFUL_DOMAINS`, y repite `bin/setup` |
 | No puedes iniciar sesión con las cuentas ficticias | Su contraseña cambia cada vez que ejecutas `db:seed`: usa la última |
-| Archivos creados con otro usuario, o permisos denegados en Linux | `APP_UID=$(id -u) docker compose up -d --build --wait` |
+| En Linux, permisos denegados o archivos creados con otro usuario | Define tu UID y recrea el entorno, como se explica en [Configuración](#configuración) |
 
 ## Integración continua
 
