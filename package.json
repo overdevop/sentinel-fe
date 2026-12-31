@@ -23,7 +23,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "e2e": "bash e2e/run.sh",
-    "check": "npm run format:check && npm run lint && npm run contract:check && npm run typecheck && npm test && npm run build"
+    "test:evidence": "node --test e2e/run.test.mjs",
+    "check": "npm run format:check && npm run lint && npm run contract:check && npm run typecheck && npm test && npm run test:evidence && npm run build"
   },
   "dependencies": {
     "@angular/common": "22.3.4",

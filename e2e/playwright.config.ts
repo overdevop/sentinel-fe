@@ -1,9 +1,13 @@
 import { defineConfig, devices } from '@playwright/test';
 
+/** Resultados sin revisar: e2e/run.sh los publica solo si no contienen secretos. */
+const raw = process.env['E2E_RAW_DIR'];
+if (!raw) throw new Error('Ejecuta las pruebas con: npm run e2e');
+
 export default defineConfig({
   testDir: 'tests',
   testMatch: '*.e2e.ts',
-  outputDir: 'resultados/evidencias',
+  outputDir: `${raw}/evidencias`,
   // Todas comparten una instalación, y algunas detienen un servicio.
   workers: 1,
   // Un fallo intermitente es un defecto: no se oculta repitiendo la prueba.
@@ -15,7 +19,7 @@ export default defineConfig({
     'sentinel-fe': process.env['E2E_FRONTEND_COMMIT'],
     'sentinel-be': process.env['E2E_BACKEND_COMMIT'],
   },
-  reporter: [['list'], ['html', { outputFolder: 'resultados/informe', open: 'never' }]],
+  reporter: [['list'], ['html', { outputFolder: `${raw}/informe`, open: 'never' }]],
   use: {
     ...devices['Desktop Chrome'],
     baseURL: process.env['E2E_URL'],

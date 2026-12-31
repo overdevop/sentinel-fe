@@ -20,14 +20,17 @@ La copia del backend se clona: confirma antes tus cambios.
 
 ## Resultados
 
-Quedan en `e2e/resultados`, que Git ignora:
+Quedan en `e2e/resultados`, que Git ignora, **solo después de revisarlos**:
 
 - `versiones.txt`: commits exactos de ambos repositorios. También figuran en el informe.
+- `pruebas.log`, `backend.log` y `frontend.log`: salida de cada etapa.
 - `informe`: informe HTML. Ábrelo con `npx playwright show-report e2e/resultados/informe`.
 - `evidencias`: captura y traza de cada prueba fallida.
 - `servicios.log`: registros del backend, si algo falló.
 
-Las trazas graban cookies y contraseñas, así que se retiran antes de guardarlas. Al final se revisa todo: si aparece alguna, los resultados se eliminan y la ejecución falla.
+Mientras se ejecuta, los resultados están en una carpeta temporal. Al terminar, `publish.mjs` busca en todos ellos, también dentro de los zip y del informe, las contraseñas, las claves y las cookies. Si encuentra alguna, si no puede leer un archivo o si algo se interrumpe antes, **no se conserva, no se muestra y no se sube nada**. Las imágenes no se pueden revisar por dentro: no muestres un secreto en una pantalla de prueba.
+
+`npm run test:evidence` comprueba este comportamiento sin Docker.
 
 ## Añadir una prueba
 

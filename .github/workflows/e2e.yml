@@ -49,6 +49,7 @@ jobs:
         run: npm ci && npx playwright install --with-deps chromium
 
       - name: Pruebas E2E
+        id: e2e
         working-directory: sentinel-fe
         run: npm run e2e
         env:
@@ -56,21 +57,24 @@ jobs:
 
       - name: Identificar las versiones
         if: ${{ !cancelled() }}
-        working-directory: sentinel-fe
         env:
+          FRONTEND: ${{ steps.e2e.outputs.frontend || 'No disponible' }}
+          BACKEND: ${{ steps.e2e.outputs.backend || 'No disponible' }}
           # En un pull request se prueba su fusión con main. Este es su último commit.
           HEAD_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           {
             echo '### Commits probados'
             echo '```'
-            cat e2e/resultados/versiones.txt || echo 'No disponibles'
+            echo "sentinel-fe  $FRONTEND"
+            echo "sentinel-be  $BACKEND"
             echo "Último commit de $GITHUB_REPOSITORY: $HEAD_COMMIT"
             echo '```'
           } >>"$GITHUB_STEP_SUMMARY"
 
+      # Solo si e2e/publish.mjs revisó todo. Un fallo o una interrupción anterior no publica nada.
       - name: Guardar evidencias
-        if: ${{ failure() }}
+        if: ${{ failure() && steps.e2e.outputs.evidencias == 'verificadas' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: evidencias-e2e

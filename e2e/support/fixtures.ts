@@ -6,7 +6,7 @@ import {
   type Page,
 } from '@playwright/test';
 import { PASSWORD, backend } from './backend';
-import { cleanTrace } from './evidence';
+import { saveCleanTrace } from './evidence';
 
 interface Fixtures {
   /** Abre un navegador independiente, con sus propias cookies. */
@@ -56,12 +56,7 @@ export const test = base.extend<Fixtures>({
           info.attachments.push({ name: 'screenshot', path, contentType: 'image/png' });
         }
         const path = `${name}.zip`;
-        const cookies = (await context.cookies()).map(({ value }) => value);
-        await context.tracing.stop({ path });
-        cleanTrace(path, [
-          PASSWORD,
-          ...cookies.flatMap((value) => [value, decodeURIComponent(value)]),
-        ]);
+        await saveCleanTrace(context, path, PASSWORD);
         info.attachments.push({ name: 'trace', path, contentType: 'application/zip' });
       }
       await context.close();
