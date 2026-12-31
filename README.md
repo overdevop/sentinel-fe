@@ -67,6 +67,7 @@ npm start
 | `npm run typecheck` | Comprueba los tipos |
 | `npm run format` | Corrige el formato |
 | `npm test` | Ejecuta las pruebas unitarias |
+| `npm run e2e` | Ejecuta las [pruebas E2E](e2e/README.md) contra la API real, en un entorno desechable |
 | `npm run build` | Genera la versión de producción |
 
 La configuración por entorno está en `src/environments`. Esos archivos se publican con la aplicación, así que no deben contener secretos.
@@ -81,7 +82,9 @@ src/app/
 
 ## Integración continua
 
-Cada pull request hacia `main` ejecuta el check **Calidad**: instalación desde el lockfile, formato, lint, contrato, tipos, pruebas y build de producción. Es el check que debe ser obligatorio en la protección de `main`.
+Cada pull request hacia `main` ejecuta el check **Calidad**: instalación desde el lockfile, formato, lint, contrato, tipos, pruebas y build de producción. Es obligatorio en la protección de `main`.
+
+El check **E2E** instala SENTINEL completo y recorre la aplicación en un navegador. También se ejecuta en los pull requests de `sentinel-be`.
 
 ## Repositorios
 
