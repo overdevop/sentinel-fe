@@ -26,6 +26,11 @@ export const test = base.extend<Fixtures>({
       await context.tracing.start({ screenshots: true, snapshots: true });
       const page = await context.newPage();
       page.on('pageerror', (error) => errors.push(error.message));
+      // Angular captura sus errores y los escribe en la consola. Las respuestas HTTP con error son parte de las pruebas.
+      page.on('console', (message) => {
+        const isResponse = message.text().startsWith('Failed to load resource');
+        if (message.type() === 'error' && !isResponse) errors.push(message.text());
+      });
       page.on('request', (request) => {
         const url = new URL(request.url());
         if (url.protocol.startsWith('http')) origins.add(url.origin);
