@@ -52,6 +52,10 @@ jobs:
         if: ${{ !cancelled() }}
         run: npm test
 
+      - name: Publicación de evidencias E2E
+        if: ${{ !cancelled() }}
+        run: npm run test:evidence
+
       - name: Build de producción
         if: ${{ !cancelled() }}
         run: npm run build

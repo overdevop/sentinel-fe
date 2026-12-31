@@ -1,0 +1,6 @@
+# Se añade a ../compose.yaml solo durante las pruebas E2E.
+services:
+  frontend:
+    # Otra imagen, para no reemplazar la de desarrollo.
+    image: sentinel-fe:e2e
+    restart: 'no'
