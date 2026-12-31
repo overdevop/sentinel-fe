@@ -1,0 +1,83 @@
+name: E2E
+
+# sentinel-be reutiliza este workflow. En ambos repositorios se prueba el cambio propuesto con main del otro.
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_call:
+
+# Ejecuta código de pull requests, que no es confiable: solo lectura y sin secretos. No uses pull_request_target.
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-${{ github.repository }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    name: E2E
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Obtener el frontend
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: overdevop/sentinel-fe
+          ref: ${{ github.repository == 'overdevop/sentinel-fe' && github.sha || 'main' }}
+          path: sentinel-fe
+          persist-credentials: false
+
+      - name: Obtener el backend
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: overdevop/sentinel-be
+          ref: ${{ github.repository == 'overdevop/sentinel-be' && github.sha || 'main' }}
+          path: sentinel-be
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: sentinel-fe/.nvmrc
+          # Sin caché: un pull request no debe poder alterar la que usan otras ejecuciones.
+          package-manager-cache: false
+
+      - name: Instalar dependencias
+        working-directory: sentinel-fe
+        run: npm ci && npx playwright install --with-deps chromium
+
+      - name: Pruebas E2E
+        id: e2e
+        working-directory: sentinel-fe
+        run: npm run e2e
+        env:
+          SENTINEL_BE_SOURCE: ${{ github.workspace }}/sentinel-be
+
+      - name: Identificar las versiones
+        if: ${{ !cancelled() }}
+        env:
+          FRONTEND: ${{ steps.e2e.outputs.frontend || 'No disponible' }}
+          BACKEND: ${{ steps.e2e.outputs.backend || 'No disponible' }}
+          # En un pull request se prueba su fusión con main. Este es su último commit.
+          HEAD_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          {
+            echo '### Commits probados'
+            echo '```'
+            echo "sentinel-fe  $FRONTEND"
+            echo "sentinel-be  $BACKEND"
+            echo "Último commit de $GITHUB_REPOSITORY: $HEAD_COMMIT"
+            echo '```'
+          } >>"$GITHUB_STEP_SUMMARY"
+
+      # Solo si e2e/publish.mjs revisó todo. Un fallo o una interrupción anterior no publica nada.
+      - name: Guardar evidencias
+        if: ${{ failure() && steps.e2e.outputs.evidencias == 'verificadas' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: evidencias-e2e
+          path: sentinel-fe/e2e/resultados
+          if-no-files-found: ignore
+          retention-days: 7

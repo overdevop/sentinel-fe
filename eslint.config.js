@@ -5,7 +5,16 @@ const tseslint = require('typescript-eslint');
 const angular = require('angular-eslint');
 
 module.exports = defineConfig([
-  { ignores: ['dist/', 'coverage/', '.angular/', 'src/app/core/api/generated/'] },
+  {
+    ignores: [
+      'dist/',
+      'coverage/',
+      '.angular/',
+      'src/app/core/api/generated/',
+      'e2e/.entorno/',
+      'e2e/resultados/',
+    ],
+  },
   {
     files: ['**/*.ts'],
     extends: [

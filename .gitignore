@@ -3,7 +3,8 @@
 /out-tsc/
 /tmp/
 /coverage/
-/e2e/test-output/
+/e2e/.entorno/
+/e2e/resultados/
 /.angular/
 .angular/
 
