@@ -19,9 +19,10 @@
     "test": "ng test --watch=false",
     "test:watch": "ng test",
     "lint": "eslint . --max-warnings=0",
-    "typecheck": "tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.spec.json",
+    "typecheck": "tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.spec.json && tsc -p e2e/tsconfig.json",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "e2e": "bash e2e/run.sh",
     "check": "npm run format:check && npm run lint && npm run contract:check && npm run typecheck && npm test && npm run build"
   },
   "dependencies": {
@@ -39,6 +40,8 @@
     "@angular/compiler-cli": "22.3.4",
     "@eslint/js": "10.0.1",
     "@hey-api/openapi-ts": "0.99.0",
+    "@playwright/test": "1.66.1",
+    "@types/node": "26.6.12",
     "angular-eslint": "22.9.0",
     "eslint": "10.17.0",
     "jsdom": "31.3.0",
