@@ -3,9 +3,10 @@ import {
   expect,
   type BrowserContext,
   type BrowserContextOptions,
+  type Locator,
   type Page,
 } from '@playwright/test';
-import { PASSWORD, backend } from './backend';
+import { PASSWORD, backend, secrets } from './backend';
 import { saveCleanTrace } from './evidence';
 
 interface Fixtures {
@@ -56,7 +57,7 @@ export const test = base.extend<Fixtures>({
           info.attachments.push({ name: 'screenshot', path, contentType: 'image/png' });
         }
         const path = `${name}.zip`;
-        await saveCleanTrace(context, path, PASSWORD);
+        await saveCleanTrace(context, path, [...secrets]);
         info.attachments.push({ name: 'trace', path, contentType: 'application/zip' });
       }
       await context.close();
@@ -69,16 +70,27 @@ export const test = base.extend<Fixtures>({
 export const heading = (page: Page, name: string) =>
   page.getByRole('heading', { level: 1, name, exact: true });
 
+/** Escribe una contraseña. fill() la dejaría en el título del paso, y ese título aparece en el informe. */
+export async function fillSecret(field: Locator, secret: string): Promise<void> {
+  await field.evaluate((input: HTMLInputElement, value) => {
+    input.value = value;
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  }, secret);
+}
+
+/** Abre un enlace con un token, como al pegarlo en la barra de direcciones. goto() lo dejaría en el informe. */
+export async function openSecretLink(page: Page, link: string): Promise<void> {
+  await page.evaluate((url) => {
+    location.href = url;
+  }, link);
+}
+
 /** Completa el formulario de inicio de sesión con una cuenta de los datos ficticios. */
 export async function login(page: Page, account: string, password = PASSWORD): Promise<void> {
   if (page.url() === 'about:blank') await page.goto('/');
   await expect(heading(page, 'Iniciar sesión')).toBeVisible();
   await page.getByLabel('Correo electrónico').fill(`${account}@example.com`);
-  // fill() dejaría la contraseña en el título del paso, y ese título aparece en el informe.
-  await page.getByLabel('Contraseña').evaluate((input: HTMLInputElement, value) => {
-    input.value = value;
-    input.dispatchEvent(new Event('input', { bubbles: true }));
-  }, password);
+  await fillSecret(page.getByLabel('Contraseña'), password);
   await page.getByRole('button', { name: 'Iniciar sesión' }).click();
 }
 

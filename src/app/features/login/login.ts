@@ -16,12 +16,12 @@ import { Session, SessionNotice } from '../../core/session/session';
 const NOTICES: Record<SessionNotice, string> = {
   expired: 'Tu sesión venció. Inicia sesión para continuar.',
   closed: 'Cerraste sesión.',
+  activated: 'Definiste tu contraseña. Inicia sesión para continuar.',
 };
 
 @Component({
   selector: 'app-login',
   templateUrl: './login.html',
-  styleUrl: './login.scss',
 })
 export class Login {
   readonly returnUrl = input<string>();

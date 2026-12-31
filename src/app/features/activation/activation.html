@@ -1,0 +1,90 @@
+<main class="page">
+  <p class="brand">SENTINEL</p>
+  <h1 #title tabindex="-1">{{ heading() }}</h1>
+
+  @switch (step()) {
+    @case ('form') {
+      <form (submit)="submit($event)">
+        <label for="password">Contraseña nueva</label>
+        <p id="requisitos" class="hint">
+          Entre 15 y 128 caracteres. Puedes usar una frase o la que proponga tu gestor de
+          contraseñas.
+        </p>
+        <input
+          #password
+          id="password"
+          name="password"
+          type="password"
+          autocomplete="new-password"
+          maxlength="128"
+          required
+          [attr.aria-invalid]="passwordErrors().length > 0"
+          aria-describedby="requisitos error-password"
+        />
+        <div id="error-password" class="error" role="alert">
+          @for (message of passwordErrors(); track message) {
+            <p>{{ message }}</p>
+          }
+        </div>
+
+        <label for="repeated">Repite la contraseña</label>
+        <input
+          #repeated
+          id="repeated"
+          name="repeated"
+          type="password"
+          autocomplete="new-password"
+          maxlength="128"
+          required
+          [attr.aria-invalid]="mismatch()"
+          aria-describedby="error-repeated"
+        />
+        <div id="error-repeated" class="error" role="alert">
+          @if (mismatch()) {
+            <p>Las contraseñas no coinciden.</p>
+          }
+        </div>
+
+        <div class="error" role="alert">
+          @if (error(); as error) {
+            <p>{{ error.message }}</p>
+            @if (reference(); as reference) {
+              <p>Referencia: {{ reference }}</p>
+            }
+          }
+        </div>
+
+        <button class="button" type="submit" [disabled]="pending()">
+          {{ pending() ? 'Guardando…' : 'Guardar contraseña' }}
+        </button>
+      </form>
+    }
+    @case ('invalid') {
+      <p>Cada enlace sirve una sola vez y por tiempo limitado.</p>
+      <p>
+        Si recargaste esta página, abre el enlace otra vez. Si ya definiste tu contraseña, inicia
+        sesión. En otro caso, pide un enlace nuevo a quien administra SENTINEL.
+      </p>
+      <a routerLink="/login">Ir al inicio de sesión</a>
+    }
+    @case ('saved') {
+      @if (otherUser(); as name) {
+        <p>
+          En este navegador hay otra sesión abierta, de <strong>{{ name }}</strong>. Ciérrala para
+          entrar con la contraseña que acabas de definir.
+        </p>
+        <div class="error" role="alert">
+          @if (error(); as error) {
+            <p>No se pudo cerrar la sesión. {{ error.message }}</p>
+          }
+        </div>
+        <p>
+          <button class="button" type="button" [disabled]="pending()" (click)="closeOtherSession()">
+            {{ pending() ? 'Cerrando sesión…' : 'Cerrar esa sesión' }}
+          </button>
+        </p>
+        <a routerLink="/">Seguir en esa sesión</a>
+      }
+    }
+  }
+</main>

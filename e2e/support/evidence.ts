@@ -9,21 +9,21 @@ const HEADERS = /("name":"(?:cookie|set-cookie|x-xsrf-token)","value":")(?:[^"\\
 const COOKIES = /("name":"(?:sentinel_session|XSRF-TOKEN)","value":")(?:[^"\\]|\\.)*/g;
 
 /**
- * Guarda la traza de un navegador sin contraseñas ni cookies, que Playwright graba en claro.
+ * Guarda la traza de un navegador sin contraseñas, tokens ni cookies, que Playwright graba en claro.
  *
  * La original solo existe en una carpeta temporal: si la limpieza falla, no queda entre los resultados.
  */
 export async function saveCleanTrace(
   context: BrowserContext,
   destination: string,
-  password: string,
+  known: readonly string[],
 ): Promise<void> {
   const temporary = mkdtempSync(join(tmpdir(), 'sentinel-traza-'));
 
   try {
     const cookies = (await context.cookies()).map(({ value }) => value);
     const secrets = [
-      password,
+      ...known,
       ...cookies.flatMap((value) => [value, decodeURIComponent(value)]),
     ].filter((value) => value !== '');
     const original = join(temporary, 'original.zip');

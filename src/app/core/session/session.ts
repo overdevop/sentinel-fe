@@ -30,7 +30,7 @@ import {
 import { ActiveOrganization } from '../organization/active-organization';
 import { SessionEvents } from './session-events';
 
-export type SessionNotice = 'expired' | 'closed';
+export type SessionNotice = 'expired' | 'closed' | 'activated';
 
 /**
  * Estado de la sesión en la interfaz. La sesión real vive en una cookie HttpOnly que esta aplicación no
@@ -48,7 +48,7 @@ export class Session {
   private readonly lastNotice = signal<SessionNotice | null>(null);
 
   readonly user = computed(() => this.current() ?? null);
-  /** Motivo por el que terminó la última sesión. */
+  /** Por qué se pide iniciar sesión. */
   readonly notice = this.lastNotice.asReadonly();
 
   constructor() {
@@ -96,6 +96,12 @@ export class Session {
         void this.router.navigateByUrl('/login', { replaceUrl: true });
       }),
     );
+  }
+
+  /** Definir la contraseña no inicia sesión: la persona entra después con ella. */
+  requestLoginAfterActivation(): void {
+    this.lastNotice.set('activated');
+    void this.router.navigateByUrl('/login', { replaceUrl: true });
   }
 
   /** Vuelve a pedir el usuario y sus membresías. */

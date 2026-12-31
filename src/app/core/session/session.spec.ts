@@ -77,7 +77,9 @@ describe('sesión', () => {
     HTMLDialogElement.prototype.close = function () {
       this.open = false;
     };
-    const [login, unavailablePage, shell] = routes;
+    const [login, unavailablePage, shell] = ['login', 'no-disponible', ''].map((path) =>
+      routes.find((route) => route.path === path),
+    );
     TestBed.configureTestingModule({
       providers: [
         provideRouter(

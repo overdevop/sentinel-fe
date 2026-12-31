@@ -19,6 +19,7 @@ import { after, before, test } from 'node:test';
 const DB_PASSWORD = 'secreto-ficticio-de-la-base';
 const PASSWORD = 'secreto-ficticio-de-las-cuentas';
 const COOKIE = 'sentinel_session=eyJpdiI6ImZpY3RpY2lvIiwidmFsdWUi';
+const TOKEN = 'token-ficticio-de-un-enlace-0123456789abcde';
 const root = mkdtempSync(join(tmpdir(), 'sentinel-e2e-'));
 const git = (cwd, ...args) =>
   execFileSync(
@@ -152,6 +153,18 @@ const unpublished = {
   'una traza con una cookie': { AL_PROBAR: `echo "sin-revisar ${COOKIE}" >red.txt; ${compressed}` },
   'una traza con la contraseña': {
     AL_PROBAR: `echo sin-revisar ${PASSWORD} >red.txt; ${compressed}`,
+  },
+  'una traza con una contraseña creada por una prueba': {
+    AL_PROBAR: `echo creado-en-la-prueba >>"$E2E_SECRETS_FILE"; echo sin-revisar creado-en-la-prueba >red.txt; ${compressed}`,
+  },
+  'una traza con el token de un enlace en su dirección': {
+    AL_PROBAR: `echo "sin-revisar /activar#token=${TOKEN}" >red.txt; ${compressed}`,
+  },
+  'una traza con el token de un enlace en una solicitud': {
+    AL_PROBAR: `echo 'sin-revisar {\\"token\\":\\"${TOKEN}\\"}' >red.txt; ${compressed}`,
+  },
+  'un registro de secretos que ya no existe': {
+    AL_PROBAR: 'rm "$E2E_SECRETS_FILE"; echo sin-revisar; exit 1',
   },
   'un zip dentro de otro': {
     AL_PROBAR: `echo ${PASSWORD} >red.txt; zip -q a.zip red.txt; zip -q b.zip a.zip; rm red.txt a.zip; echo sin-revisar; exit 1`,
