@@ -77,7 +77,7 @@ export const backend = {
     readLink(
       compose(
         ...['exec', '-T', 'api', 'php', 'artisan', 'tinker', '--execute'],
-        `use App\\Modules\\Identity\\{Actions\\IssueActivationLink, Contracts\\AuditActor, Models\\{User, Status}};
+        `use App\\Modules\\Identity\\{Actions\\IssueActivationLink, Contracts\\AuditActor, Models\\User, Models\\Status};
         $user = new User; $user->name = 'Demo Invitación'; $user->email = '${account}@example.com'; $user->status = Status::Active; $user->save();
         echo app(IssueActivationLink::class)($user->id, AuditActor::console())->url;`,
       ),
