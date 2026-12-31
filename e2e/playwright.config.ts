@@ -15,6 +15,8 @@ export default defineConfig({
   forbidOnly: !!process.env['CI'],
   timeout: 30_000,
   expect: { timeout: 6_000 },
+  // En CI añadiría el diff del pull request al informe, que ya se puede consultar en GitHub.
+  captureGitInfo: { commit: false, diff: false },
   metadata: {
     'sentinel-fe': process.env['E2E_FRONTEND_COMMIT'],
     'sentinel-be': process.env['E2E_BACKEND_COMMIT'],

@@ -14,7 +14,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, relative } from 'node:path';
+import { join } from 'node:path';
 
 const PATTERNS = [
   /(?:sentinel_session|XSRF-TOKEN)(?:=|","value":")(?!\[oculto\])[A-Za-z0-9%._-]{20}/,
@@ -45,18 +45,20 @@ function knownSecrets() {
     .flatMap((value) => [value, encodeURIComponent(value)]);
 }
 
-function assertClean(directory, secrets) {
+/** `parent` es el archivo que los contiene, para indicar dónde está un problema. */
+function assertClean(directory, secrets, parent = '') {
   for (const name of readdirSync(directory)) {
     const path = join(directory, name);
     const stat = lstatSync(path);
-    if (stat.isDirectory()) assertClean(path, secrets);
+    const label = join(parent, name);
+    if (stat.isDirectory()) assertClean(path, secrets, label);
     // Un enlace podría llevar a un archivo que no se revisó.
-    else if (stat.isFile()) assertCleanFile(path, secrets);
-    else throw new Error(`No es un archivo normal: ${name}`);
+    else if (stat.isFile()) assertCleanFile(path, secrets, label);
+    else throw new Error(`No es un archivo normal: ${label}`);
   }
 }
 
-function assertCleanFile(path, secrets) {
+function assertCleanFile(path, secrets, label) {
   // latin1 permite buscar también en archivos binarios.
   const content = readFileSync(path, 'latin1');
   if (
@@ -64,9 +66,9 @@ function assertCleanFile(path, secrets) {
     PATTERNS.some((pattern) => pattern.test(content))
   ) {
     // Sin indicar cuál: este mensaje es público.
-    throw new Error(`Contiene un secreto: ${relative(raw, path)}`);
+    throw new Error(`Contiene un secreto: ${label}`);
   }
-  if (content.startsWith('PK') || path.endsWith('.zip')) assertCleanZip(path, secrets);
+  if (content.startsWith('PK') || path.endsWith('.zip')) assertCleanZip(path, secrets, label);
   if (!path.endsWith('.html')) return;
 
   // El informe incluye sus datos en un zip codificado en base64.
@@ -78,15 +80,15 @@ function assertCleanFile(path, secrets) {
     withTemporaryDirectory((directory) => {
       const zip = join(directory, 'datos.zip');
       writeFileSync(zip, Buffer.from(data, 'base64'));
-      assertCleanZip(zip, secrets);
+      assertCleanZip(zip, secrets, label);
     });
   }
 }
 
-function assertCleanZip(path, secrets) {
+function assertCleanZip(path, secrets, label) {
   withTemporaryDirectory((directory) => {
     execFileSync('unzip', ['-q', '-o', path, '-d', directory], { stdio: 'pipe' });
-    assertClean(directory, secrets);
+    assertClean(directory, secrets, label);
   });
 }
 
