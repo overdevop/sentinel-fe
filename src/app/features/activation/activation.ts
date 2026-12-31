@@ -96,6 +96,7 @@ export class Activation {
         next: () => {
           this.pending.set(false);
           if (this.token.value() !== token) return;
+          this.otherUser.set(null);
           this.show('saved');
           this.continueToLogin();
         },
@@ -116,14 +117,23 @@ export class Activation {
 
     this.pending.set(true);
     this.error.set(null);
-    // Al terminar, lleva al inicio de sesión.
-    this.session.logout().subscribe({
-      error: (error: unknown) => {
-        this.pending.set(false);
-        if (!(error instanceof ApiError)) throw error;
-        this.error.set(error);
-      },
-    });
+    this.session
+      .close()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.pending.set(false);
+          this.requestLogin();
+        },
+        error: (error: unknown) => {
+          this.pending.set(false);
+          if (!(error instanceof ApiError)) throw error;
+          // Con un 401, la otra sesión ya había terminado.
+          if (error.status === 401) this.requestLogin();
+          // El aviso no corresponde a un enlace abierto mientras tanto.
+          else if (this.step() === 'saved') this.error.set(error);
+        },
+      });
   }
 
   private reject(error: ApiError, password: HTMLInputElement): void {

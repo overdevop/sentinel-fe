@@ -87,14 +87,21 @@ export class Session {
       .pipe(switchMap(() => this.fetchUser()));
   }
 
-  /** Si la API no confirma el cierre, la sesión sigue abierta y se informa el error. */
+  /** Cierra la sesión y lleva al inicio de sesión. */
   logout(): Observable<void> {
+    return this.close().pipe(
+      tap(() => void this.router.navigateByUrl('/login', { replaceUrl: true })),
+    );
+  }
+
+  /**
+   * Cierra la sesión sin salir de la página. Si la API no confirma el cierre, la sesión sigue abierta y se
+   * informa el error.
+   */
+  close(): Observable<void> {
     return this.api.post<LogoutData, LogoutResponses>('/auth/logout').pipe(
       map(() => undefined),
-      tap(() => {
-        this.clear('closed');
-        void this.router.navigateByUrl('/login', { replaceUrl: true });
-      }),
+      tap(() => this.clear('closed')),
     );
   }
 
@@ -149,6 +156,8 @@ export class Session {
 
     const returnUrl = this.router.url;
     this.clear('expired');
+    // Esa página no necesita sesión, y salir de ella descartaría el enlace.
+    if (returnUrl === '/activar') return;
     void this.router.navigate(['/login'], { queryParams: { returnUrl }, replaceUrl: true });
   }
 

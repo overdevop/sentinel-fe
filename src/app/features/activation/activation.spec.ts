@@ -228,6 +228,41 @@ describe('definir la contraseña', () => {
     expect(TestBed.inject(Router).url).toBe('/login');
   });
 
+  describe('al cerrar la otra sesión', () => {
+    beforeEach(async () => {
+      await visit(`/activar#token=${TOKEN}`);
+      await submit();
+      await reply('/auth/activate', null, 204);
+      await reply('/api/v1/me', me.value);
+      await click('Cerrar esa sesión');
+    });
+
+    it.each([
+      { result: 'se cierra', body: null, status: 204 },
+      { result: 'ya había vencido', body: unauthenticated.value, status: 401 },
+    ])('lleva al inicio de sesión si $result', async ({ body, status }) => {
+      await reply('/auth/logout', body, status);
+
+      expect(TestBed.inject(Router).url).toBe('/login');
+      expect(page().textContent).toContain('Definiste tu contraseña.');
+    });
+
+    it.each([
+      { result: 'se cierra', body: null, status: 204 },
+      { result: 'ya había vencido', body: unauthenticated.value, status: 401 },
+      { result: 'no se puede cerrar', body: unavailable.value, status: 503 },
+    ])('conserva un enlace nuevo si después $result', async ({ body, status }) => {
+      await visit('/activar#token=otro-token');
+      await reply('/auth/logout', body, status);
+
+      expect(TestBed.inject(Router).url).toBe('/activar');
+      expect(heading()).toBe('Definir contraseña');
+      expect(page().textContent).not.toContain('Referencia');
+      await submit();
+      expect(http.expectOne('/auth/activate').request.body).toMatchObject({ token: 'otro-token' });
+    });
+  });
+
   it('olvida el token al salir de la página', async () => {
     await visit(`/activar#token=${TOKEN}`);
     await visit('/no-disponible');
