@@ -76,8 +76,29 @@ El acceso a la API pasa siempre por `ApiClient` (`src/app/core/api`), con tipos 
 ```text
 src/app/
 ├── core/       servicios y configuración globales
-└── features/   pantallas, con carga diferida
+├── features/   pantallas, con carga diferida
+└── shared/     componentes que usan varias pantallas
 ```
+
+Toda pantalla que consulta datos los muestra con `DataView` (`src/app/shared/state`). Distingue carga, vacío, error, permiso denegado y datos desactualizados, parciales o nunca sincronizados, y anuncia los cambios a los lectores de pantalla:
+
+```ts
+protected readonly users = rxResource({
+  stream: () => this.api.get<ListUsersData, ListUsersResponses>('/users'),
+});
+```
+
+```html
+<app-data-view
+  [data]="users"
+  [empty]="users.hasValue() && users.value().data.length === 0"
+  emptyTitle="No hay usuarios"
+>
+  <ng-template><!-- Solo se crea cuando hay datos. --></ng-template>
+</app-data-view>
+```
+
+Si los datos vienen de un proveedor, pasa también su `meta.freshness` en `[freshness]`.
 
 ## Integración continua
 

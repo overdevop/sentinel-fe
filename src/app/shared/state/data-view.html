@@ -1,0 +1,49 @@
+<div #region class="region" tabindex="-1" [attr.aria-busy]="data().isLoading()">
+  <!-- Las regiones existen siempre: un lector de pantalla solo anuncia lo que cambia dentro. -->
+  <div role="status">
+    @switch (state()) {
+      @case ('loading') {
+        <app-state-message kind="loading" title="Cargando…" />
+      }
+      @case ('empty') {
+        @if (knownEmpty()) {
+          <app-state-message kind="empty" [title]="emptyTitle()">
+            @if (emptyText()) {
+              <p>{{ emptyText() }}</p>
+            }
+          </app-state-message>
+        }
+      }
+      @case ('ready') {
+        <p class="visually-hidden">Datos cargados.</p>
+      }
+    }
+    @if (freshness(); as freshness) {
+      @if (state() === 'ready' || state() === 'empty') {
+        <app-freshness-notice [freshness]="freshness" />
+      }
+    }
+  </div>
+
+  <div role="alert">
+    @if (state() === 'denied') {
+      <app-state-message kind="denied" title="No tienes permiso para ver esto">
+        <p>Si lo necesitas, pide acceso a quien administre tu organización.</p>
+      </app-state-message>
+    } @else if (state() === 'error') {
+      <app-state-message kind="error" title="No se pudieron cargar los datos">
+        <p>{{ message() }}</p>
+        @if (reference(); as reference) {
+          <p>Referencia: {{ reference }}</p>
+        }
+      </app-state-message>
+    }
+  </div>
+  @if (state() === 'error') {
+    <button class="button" type="button" (click)="retry()">Reintentar</button>
+  }
+
+  @if (state() === 'ready') {
+    <ng-container [ngTemplateOutlet]="content()" />
+  }
+</div>
