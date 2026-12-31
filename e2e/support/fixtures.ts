@@ -64,13 +64,11 @@ export async function login(page: Page, account: string, password = PASSWORD): P
   if (page.url() === 'about:blank') await page.goto('/');
   await expect(heading(page, 'Iniciar sesión')).toBeVisible();
   await page.getByLabel('Correo electrónico').fill(`${account}@example.com`);
-  await page
-    .getByLabel('Contraseña')
-    .fill(password)
-    .catch(() => {
-      // El error original incluye el texto que se escribía.
-      throw new Error('No se pudo escribir la contraseña.');
-    });
+  // fill() dejaría la contraseña en el título del paso, y ese título aparece en el informe.
+  await page.getByLabel('Contraseña').evaluate((input: HTMLInputElement, value) => {
+    input.value = value;
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  }, password);
   await page.getByRole('button', { name: 'Iniciar sesión' }).click();
 }
 

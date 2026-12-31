@@ -74,6 +74,7 @@ test('cierra la sesión en el navegador y en el servidor', async ({ open }) => {
 test('avisa que la sesión venció', async ({ open }) => {
   const page = await open();
   await login(page, 'membresia.inactiva');
+  await expect(heading(page, 'No perteneces a ninguna organización')).toBeVisible();
   await page.context().clearCookies({ name: 'sentinel_session' });
   await page.getByRole('button', { name: 'Volver a comprobar' }).click();
 
