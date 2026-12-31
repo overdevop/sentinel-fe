@@ -34,10 +34,23 @@ export const test = base.extend<Fixtures>({
       return page;
     });
 
-    const failed = info.status !== info.expectedStatus;
+    const problems = [
+      ...errors.map((message) => `Error de JavaScript: ${message}`),
+      ...[...origins]
+        .filter((origin) => origin !== process.env['E2E_URL'])
+        .map((origin) => `Solicitud a otro origen: ${origin}`),
+    ];
+    const failed = info.status !== info.expectedStatus || problems.length > 0;
     for (const [index, context] of contexts.entries()) {
       if (failed) {
-        const path = info.outputPath(`traza-${index + 1}.zip`);
+        const name = info.outputPath(`traza-${index + 1}`);
+        // La captura automática no incluye los fallos que se detectan aquí.
+        for (const [number, page] of context.pages().entries()) {
+          const path = `${name}-pagina-${number + 1}.png`;
+          await page.screenshot({ path });
+          info.attachments.push({ name: 'screenshot', path, contentType: 'image/png' });
+        }
+        const path = `${name}.zip`;
         const cookies = (await context.cookies()).map(({ value }) => value);
         await context.tracing.stop({ path });
         cleanTrace(path, [
@@ -49,10 +62,7 @@ export const test = base.extend<Fixtures>({
       await context.close();
     }
 
-    expect(errors, 'errores de JavaScript').toEqual([]);
-    expect([...origins], 'todas las solicitudes van al mismo origen').toEqual([
-      process.env['E2E_URL'],
-    ]);
+    expect(problems).toEqual([]);
   },
 });
 

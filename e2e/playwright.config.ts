@@ -21,9 +21,9 @@ export default defineConfig({
     baseURL: process.env['E2E_URL'],
     locale: 'es-CL',
     actionTimeout: 6_000,
-    // support/fixtures.ts graba las trazas y retira de ellas cookies y contraseñas.
+    // support/fixtures.ts guarda las capturas y las trazas, sin cookies ni contraseñas.
     trace: 'off',
-    screenshot: 'only-on-failure',
+    screenshot: 'off',
   },
   projects: [{ name: 'chromium' }],
 });
