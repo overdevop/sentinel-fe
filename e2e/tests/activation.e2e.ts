@@ -43,7 +43,7 @@ test('activa una cuenta con un enlace que sirve una sola vez', async ({ open }) 
   // Un error de la contraseña no gasta el enlace.
   await definePassword(page, 'corta');
   await expect(page.getByLabel('Contraseña nueva')).toHaveAccessibleDescription(
-    /al menos 15 caracteres/,
+    /debe tener entre 15 y 128 caracteres/,
   );
 
   await definePassword(page, password);
