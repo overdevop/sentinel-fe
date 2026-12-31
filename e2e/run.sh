@@ -18,6 +18,8 @@ backend="$work/sentinel-be"
 # Resultados sin revisar. Solo publish.mjs los pasa a la carpeta publicable; si no llega a hacerlo, esa carpeta no existe.
 raw="$work/brutos"
 results="$frontend/e2e/resultados"
+# Contraseñas y tokens que crean las pruebas. publish.mjs los busca en los resultados.
+secrets="$work/secretos"
 
 backend_compose() { (cd "$backend" && COMPOSE_PROJECT_NAME=sentinel-e2e docker compose "$@"); }
 frontend_compose() {
@@ -45,7 +47,7 @@ finish() {
   fi
   # Existe desde que las migraciones tienen su propia cuenta (sentinel-be#97).
   E2E_MIGRATIONS_PASSWORD="$(backend_compose exec -T db cat /run/sentinel-migrations/password 2>/dev/null)"
-  export E2E_MIGRATIONS_PASSWORD E2E_BACKEND_ENV="$backend/.env"
+  export E2E_MIGRATIONS_PASSWORD E2E_BACKEND_ENV="$backend/.env" E2E_SECRETS_FILE="$secrets"
   if node e2e/publish.mjs "$raw" "$results"; then
     output 'evidencias=verificadas'
     if [ -n "$log" ]; then cat "$results/$log"; fi
@@ -60,6 +62,7 @@ finish() {
 clean
 rm -rf "$results"
 mkdir -p "$raw"
+(umask 077 && : >"$secrets")
 trap finish EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
@@ -97,7 +100,7 @@ if [ -z "$E2E_PASSWORD" ]; then
   echo 'No se pudieron crear las cuentas ficticias.' >&2
   exit 1
 fi
-export E2E_PASSWORD E2E_BACKEND_COMMIT E2E_FRONTEND_COMMIT E2E_BACKEND_DIR="$backend" E2E_URL="http://localhost:$port" E2E_RAW_DIR="$raw"
+export E2E_PASSWORD E2E_BACKEND_COMMIT E2E_FRONTEND_COMMIT E2E_BACKEND_DIR="$backend" E2E_URL="http://localhost:$port" E2E_RAW_DIR="$raw" E2E_SECRETS_FILE="$secrets"
 echo 'El detalle se muestra al terminar, después de revisarlo.'
 log=pruebas.log
 npx playwright test --config e2e/playwright.config.ts "$@" >"$raw/$log" 2>&1

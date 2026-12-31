@@ -28,14 +28,15 @@ Quedan en `e2e/resultados`, que Git ignora, **solo después de revisarlos**:
 - `evidencias`: captura y traza de cada prueba fallida.
 - `servicios.log`: registros del backend, si algo falló.
 
-Mientras se ejecuta, los resultados están en una carpeta temporal. Al terminar, `publish.mjs` busca en todos ellos, también dentro de los zip y del informe, las contraseñas, las claves y las cookies. Si encuentra alguna, si no puede leer un archivo o si algo se interrumpe antes, **no se conserva, no se muestra y no se sube nada**. Las imágenes no se pueden revisar por dentro: no muestres un secreto en una pantalla de prueba.
+Mientras se ejecuta, los resultados están en una carpeta temporal. Al terminar, `publish.mjs` busca en todos ellos, también dentro de los zip y del informe, las contraseñas, las claves, las cookies y los tokens de los enlaces. Si encuentra alguna, si no puede leer un archivo o si algo se interrumpe antes, **no se conserva, no se muestra y no se sube nada**. Las imágenes no se pueden revisar por dentro: no muestres un secreto en una pantalla de prueba.
 
 `npm run test:evidence` comprueba este comportamiento sin Docker.
 
 ## Añadir una prueba
 
 - Crea `tests/<tema>.e2e.ts` y usa `open()` y `login()` de `support/fixtures.ts`. También comprueban que no haya errores de JavaScript ni solicitudes a otro origen.
-- No uses `fill()` con una contraseña o un token: el texto quedaría en el informe.
+- No uses `fill()`, `goto()` ni `toHaveURL()` con una contraseña o un token: el texto quedaría en el informe. Usa `fillSecret()` y `openSecretLink()`.
+- Crea las contraseñas con `newPassword()`. Así, como los tokens de los enlaces, se ocultan en las trazas y se buscan en todos los resultados.
 - Los datos salen del seeder de `sentinel-be`. Si una prueba cambia uno, lo restaura.
 - No uses datos ni credenciales reales.
 

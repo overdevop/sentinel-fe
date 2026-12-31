@@ -30,7 +30,7 @@ import {
 import { ActiveOrganization } from '../organization/active-organization';
 import { SessionEvents } from './session-events';
 
-export type SessionNotice = 'expired' | 'closed';
+export type SessionNotice = 'expired' | 'closed' | 'activated';
 
 /**
  * Estado de la sesión en la interfaz. La sesión real vive en una cookie HttpOnly que esta aplicación no
@@ -48,7 +48,7 @@ export class Session {
   private readonly lastNotice = signal<SessionNotice | null>(null);
 
   readonly user = computed(() => this.current() ?? null);
-  /** Motivo por el que terminó la última sesión. */
+  /** Por qué se pide iniciar sesión. */
   readonly notice = this.lastNotice.asReadonly();
 
   constructor() {
@@ -87,15 +87,28 @@ export class Session {
       .pipe(switchMap(() => this.fetchUser()));
   }
 
-  /** Si la API no confirma el cierre, la sesión sigue abierta y se informa el error. */
+  /** Cierra la sesión y lleva al inicio de sesión. */
   logout(): Observable<void> {
+    return this.close().pipe(
+      tap(() => void this.router.navigateByUrl('/login', { replaceUrl: true })),
+    );
+  }
+
+  /**
+   * Cierra la sesión sin salir de la página. Si la API no confirma el cierre, la sesión sigue abierta y se
+   * informa el error.
+   */
+  close(): Observable<void> {
     return this.api.post<LogoutData, LogoutResponses>('/auth/logout').pipe(
       map(() => undefined),
-      tap(() => {
-        this.clear('closed');
-        void this.router.navigateByUrl('/login', { replaceUrl: true });
-      }),
+      tap(() => this.clear('closed')),
     );
+  }
+
+  /** Definir la contraseña no inicia sesión: la persona entra después con ella. */
+  requestLoginAfterActivation(): void {
+    this.lastNotice.set('activated');
+    void this.router.navigateByUrl('/login', { replaceUrl: true });
   }
 
   /** Vuelve a pedir el usuario y sus membresías. */
@@ -143,6 +156,8 @@ export class Session {
 
     const returnUrl = this.router.url;
     this.clear('expired');
+    // Esa página no necesita sesión, y salir de ella descartaría el enlace.
+    if (returnUrl === '/activar') return;
     void this.router.navigate(['/login'], { queryParams: { returnUrl }, replaceUrl: true });
   }
 

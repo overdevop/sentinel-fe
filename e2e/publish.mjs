@@ -19,7 +19,8 @@ import { join } from 'node:path';
 const PATTERNS = [
   /(?:sentinel_session|XSRF-TOKEN)(?:=|","value":")(?!\[oculto\])[A-Za-z0-9%._-]{20}/,
   /"name":"(?:cookie|set-cookie|x-xsrf-token)","value":"(?!\[oculto\]|")/i,
-  /token=[\w-]{43}/,
+  // Token de un enlace, en la dirección o en el cuerpo de una solicitud.
+  /token(?:=|\\*"\s*:\s*\\*")[\w-]{43}/,
 ];
 
 const [raw, destination] = process.argv.slice(2);
@@ -39,7 +40,15 @@ function knownSecrets() {
     throw new Error('No se conoce la contraseña de las cuentas ficticias.');
   }
 
-  return [...values.values(), process.env.E2E_PASSWORD, process.env.E2E_MIGRATIONS_PASSWORD]
+  // Si el archivo no existe, falla: las pruebas pudieron crear secretos que no se conocen.
+  const created = readFileSync(process.env.E2E_SECRETS_FILE ?? '', 'utf8').split('\n');
+
+  return [
+    ...values.values(),
+    ...created,
+    process.env.E2E_PASSWORD,
+    process.env.E2E_MIGRATIONS_PASSWORD,
+  ]
     .filter((value) => value && value !== 'null')
     .map((value) => value.replace(/^base64:/, ''))
     .flatMap((value) => [value, encodeURIComponent(value)]);
