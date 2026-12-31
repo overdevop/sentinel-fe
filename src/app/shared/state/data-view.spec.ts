@@ -174,7 +174,7 @@ describe('DataView', () => {
     expect(page.querySelector('time')).not.toBeNull();
   });
 
-  it.each(['never_synced', 'syncing', 'forbidden', 'error'] as const)(
+  it.each(['never_synced', 'syncing', 'stale', 'partial', 'forbidden', 'error'] as const)(
     'no afirma que no hay datos si nunca se obtuvieron: %s',
     async (state) => {
       fixture.componentInstance.freshness.set(freshness(state, null));
@@ -182,6 +182,23 @@ describe('DataView', () => {
       expect(page.textContent).not.toContain('No hay proyectos');
       expect(text('[role=status]')).toContain('ninguna conocida');
       expect(page.querySelector('time')).toBeNull();
+    },
+  );
+
+  it('no afirma que no hay datos si falta información', async () => {
+    fixture.componentInstance.freshness.set(freshness('partial'));
+    await respond([]);
+    expect(page.textContent).not.toContain('No hay proyectos');
+    expect(kind()).toBe('partial');
+  });
+
+  it.each(['current', 'stale', 'syncing', 'forbidden', 'error'] as const)(
+    'indica que no había datos en la última sincronización: %s',
+    async (state) => {
+      fixture.componentInstance.freshness.set(freshness(state));
+      await respond([]);
+      expect(text('[role=status]')).toContain('No hay proyectos');
+      expect(page.querySelector('time')).not.toBeNull();
     },
   );
 

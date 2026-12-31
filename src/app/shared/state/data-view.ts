@@ -17,9 +17,6 @@ import { Freshness } from '../../core/api/generated/types.gen';
 import { FreshnessNotice } from './freshness-notice';
 import { StateMessage } from './state-message';
 
-/** Sin una sincronización correcta, una lista vacía no demuestra que no haya datos. */
-const UNKNOWN: readonly Freshness['state'][] = ['never_synced', 'syncing', 'forbidden', 'error'];
-
 /**
  * Muestra los datos de una consulta, o el motivo por el que no se ven:
  *
@@ -53,10 +50,15 @@ export class DataView {
     if (data.isLoading() || data.status() === 'idle') return 'loading';
     return this.apiError()?.status === 403 ? 'denied' : 'error';
   });
-  /** Se sabe que no hay datos, no solo que no se recibieron. */
+  /**
+   * Se sabe que no hay datos, no solo que no se recibieron. No se sabe si falta información o si nunca hubo una
+   * sincronización correcta.
+   */
   protected readonly knownEmpty = computed(() => {
     const freshness = this.freshness();
-    return !freshness || !UNKNOWN.includes(freshness.state) || !!freshness.lastSuccessfulSyncAt;
+    if (!freshness || freshness.state === 'current') return true;
+    if (freshness.state === 'never_synced' || freshness.state === 'partial') return false;
+    return freshness.lastSuccessfulSyncAt !== null;
   });
   protected readonly apiError = computed(() => {
     const error = this.data().error();
